@@ -1,0 +1,135 @@
+{
+ "task": "c1-regex-engine",
+ "group": "Coding",
+ "title": "Write a regular expression engine",
+ "run": 3,
+ "passed": true,
+ "rule": "603 of 603 cases",
+ "void": null,
+ "seconds": 196.1,
+ "tools": [
+  "computer_exec",
+  "computer_exec",
+  "computer_exec",
+  "computer_exec",
+  "computer_exec",
+  "computer_exec",
+  "computer_exec",
+  "computer_file_read"
+ ],
+ "events": [
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "done"
+ ],
+ "model_calls": [
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 48355,
+   "cached_tokens": 45568,
+   "completion_tokens": 4231,
+   "latency_ms": 19594
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 44169,
+   "cached_tokens": 44032,
+   "completion_tokens": 1614,
+   "latency_ms": 11747
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 43344,
+   "cached_tokens": 43008,
+   "completion_tokens": 771,
+   "latency_ms": 5466
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 39019,
+   "cached_tokens": 38720,
+   "completion_tokens": 4255,
+   "latency_ms": 23502
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 38747,
+   "cached_tokens": 38400,
+   "completion_tokens": 206,
+   "latency_ms": 2934
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 37866,
+   "cached_tokens": 37376,
+   "completion_tokens": 833,
+   "latency_ms": 4619
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 32350,
+   "cached_tokens": 31744,
+   "completion_tokens": 5379,
+   "latency_ms": 23010
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 30291,
+   "cached_tokens": 26112,
+   "completion_tokens": 1814,
+   "latency_ms": 10547
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14125,
+   "cached_tokens": 2560,
+   "completion_tokens": 3690,
+   "latency_ms": 88568
+  }
+ ],
+ "started_at": "2026-12-29T21:56:01Z",
+ "transcript": [
+  {
+   "role": "user",
+   "kind": "chat",
+   "content": "Write a regular expression engine in Python without importing `re` or `regex`.\nProvide `full_match(pattern: str, text: str) -> bool`, true only if the whole text matches.\nSupport: literal characters, `.`, `*`, `+`, `?`, `{m}`, `{m,}`, `{m,n}`, alternation `|`, groups `( )`, character classes `[abc]`, `[a-z]`, `[^...]`, and backslash escapes of any of these special characters. It must stay fast on patterns such as `(a*)*b` against a long run of 'a'.\n\nUse only the Python standard library. Your final reply must contain the complete solution in one ```python code block.",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T21:56:17.341458886+00:00"
+  },
+  {
+   "role": "assistant",
+   "kind": "chat",
+   "content": "```python\n\"\"\"A small regular-expression engine using only Python built-ins.\n\nSupported syntax:\n  literals, ., *, +, ?, {m}, {m,}, {m,n}, |, ( ), [abc], [a-z], [^...]\n  and backslash escapes for special characters.\n\nMatching is done with a Pike-style NFA simulation, so patterns such as\n`(a*)*b` run in O(len(pattern) * len(text)) instead of backtracking\nexponentially.\n\"\"\"\n\nclass RegexError(ValueError):\n    \"\"\"Raised when a pattern is malformed.\"\"\"\n\ndef _merge_ranges(ranges):\n    if not ranges:\n        return ()\n    ranges = sorted(ranges)\n    out = [ranges[0]]\n    for lo, hi in ranges[1:]:\n        plo, phi = out[-1]\n        if lo <= phi + 1:\n            if hi > phi:\n                out[-1] = (plo, hi)\n        else:\n            out.append((lo, hi))\n    return tuple(out)\n\nclass Parser:\n    def __init__(self, pattern):\n        self.src = pattern\n        self.i = 0\n        self.n = len(pattern)\n\n    def parse(self):\n        node = self.parse_alt()\n        if self.i != self.n:\n            raise RegexError(\"unexpected character at position %d\" % self.i)\n        return node\n\n    def parse_alt(self):\n        options = [self.parse_seq()]\n        while self.i < self.n and self.src[self.i] == \"|\":\n            self.i += 1\n            options.append(self.parse_seq())\n        if len(options) == 1:\n            return options[0]\n        return (\"alt\", options)\n\n    def parse_seq(self):\n        items = []\n        while self.i < self.n and self.src[self.i] not in \")|\":\n            items.append(self.parse_repeat())\n        if not items:\n            return (\"empty\",)\n        if len(items) == 1:\n            return items[0]\n        return (\"seq\", items)\n\n    def parse_repeat(self):\n        atom = self.parse_atom()\n        while self.i < self.n and self.src[self.i] in \"*+?{\":\n            c = self.src[self.i]\n            if c == \"*\":\n                self.i += 1\n                atom = (\"rep\", atom, 0, None)\n            elif c == \"+\":\n                self.i += 1\n                atom = (\"rep\", atom, 1, None)\n            elif c == \"?\":\n                self.i += 1\n                atom = (\"rep\", atom, 0, 1)\n            else:\n                node = self.try_parse_brace(atom)\n                if node is None:\n                    break\n                atom = node\n        return atom\n\n    def try_parse_brace(self, atom):\n        start = self.i\n        j = start + 1\n        first = j\n        while j < self.n and \"0\" <= self.src[j] <= \"9\":\n            j += 1\n        if j == first:\n            return None\n        lo = int(self.src[first:j])\n        if j < self.n and self.src[j] == \"}\":\n            self.i = j + 1\n            return (\"rep\", atom, lo, lo)\n        if j < self.n and self.src[j] == \",\":\n            j += 1\n            second = j\n            while j < self.n and \"0\" <= self.src[j] <= \"9\":\n                j += 1\n            if j >= self.n or self.src[j] != \"}\":\n                return None\n            self.i = j + 1\n            if j == second:\n                return (\"rep\", atom, lo, None)\n            hi = int(self.src[second:j])\n            if hi < lo:\n                raise RegexError(\"invalid quantifier range\")\n            return (\"rep\", atom, lo, hi)\n        return None\n\n    def parse_atom(self):\n        if self.i >= self.n:\n            return (\"empty\",)\n        c = self.src[self.i]\n        if c in \"*+?\":\n            raise RegexError(\"nothing to repeat at position %d\" % self.i)\n        self.i += 1\n        if c == \"(\":\n            child = self.parse_alt()\n            if self.i >= self.n or self.src[self.i] != \")\":\n                raise RegexError(\"missing closing parenthesis\")\n            self.i += 1\n            return child\n        if c == \"[\":\n            return self.parse_class()\n        if c == \".\":\n            return (\"any\",)\n        if c == \"\\\\\":\n            if self.i >= self.n:\n                raise RegexError(\"trailing backslash\")\n            ch = self.src[self.i]\n            self.i += 1\n            return (\"char\", ch)\n        return (\"char\", c)\n\n    def parse_class(self):\n        negated = False\n        if self.i < self.n and self.src[self.i] == \"^\":\n            negated = True\n            self.i += 1\n        ranges = []\n        first = True\n        while self.i < self.n:\n            c = self.src[self.i]\n            if c == \"]\" and not first:\n                self.i += 1\n                return (\"set\", _merge_ranges(ranges), negated)\n            first = False\n            lo = self._class_char()\n            if (self.i + 1 < self.n and self.src[self.i] == \"-\"\n                    and self.src[self.i + 1] != \"]\"):\n                self.i += 1\n                hi = self._class_char()\n                if ord(hi) < ord(lo):\n                    raise RegexError(\"invalid character range\")\n                ranges.append((ord(lo), ord(hi)))\n            else:\n                ranges.append((ord(lo), ord(lo)))\n        raise RegexError(\"unterminated character class\")\n\n    def _class_char(self):\n        c = self.src[self.i]\n        self.i += 1\n        if c == \"\\\\\":\n            if self.i >= self.n:\n                raise RegexError(\"trailing backslash in character class\")\n            c = self.src[self.i]\n            self.i += 1\n        return c\n\nclass Compiler:\n    def __init__(self):\n        self.prog = []\n\n    def emit(self, inst):\n        self.prog.append(inst)\n        return len(self.prog) - 1\n\n    def compile(self, node):\n        self._node(node)\n        self.emit((\"match\",))\n        return self.prog\n\n    def _node(self, node):\n        kind = node[0]\n        if kind == \"empty\":\n            return\n        if kind == \"char\":\n            self.emit((\"char\", node[1], len(self.prog) + 1))\n            return\n        if kind == \"any\":\n            self.emit((\"any\", len(self.prog) + 1))\n            return\n        if kind == \"set\":\n            self.emit((\"set\", node[1], node[2], len(self.prog) + 1))\n            return\n        if kind == \"seq\":\n            for item in node[1]:\n                self._node(item)\n            return\n        if kind == \"alt\":\n            self._alt(node[1])\n            return\n        if kind == \"rep\":\n            self._repeat(node)\n            return\n        raise RegexError(\"unknown syntax node\")\n\n    def _alt(self, options):\n        jumps = []\n        last = len(options) - 1\n        for idx, opt in enumerate(options):\n            if idx == last:\n                self._node(opt)\n            else:\n                split_at = self.emit((\"split\", len(self.prog) + 1, 0))\n                self._node(opt)\n                jumps.append(self.emit((\"jmp\", 0)))\n                self.prog[split_at] = (\"split\", split_at + 1, len(self.prog))\n        end = len(self.prog)\n        for j in jumps:\n            self.prog[j] = (\"jmp\", end)\n\n    def _repeat(self, node):\n        child, low, high = node[1], node[2], node[3]\n        for _ in range(low):\n            self._node(child)\n        if high is None:\n            split_at = self.emit((\"split\", len(self.prog) + 1, 0))\n            self._node(child)\n            self.emit((\"jmp\", split_at))\n            self.prog[split_at] = (\"split\", split_at + 1, len(self.prog))\n        else:\n            for _ in range(high - low):\n                split_at = self.emit((\"split\", len(self.prog) + 1, 0))\n                self._node(child)\n                self.prog[split_at] = (\"split\", split_at + 1, len(self.prog))\n\ndef _match(prog, text):\n    # Build a sparse transition table; epsilon edges are expanded on demand\n    # into bitmasks. Bitmasks keep the active-state set compact and make the\n    # simulation linear in the input length.\n    state_count = len(prog)\n    trans = [None] * state_count\n    match_mask = 0\n    for idx, inst in enumerate(prog):\n        op = inst[0]\n        if op == \"char\":\n            trans[idx] = (0, inst[1], inst[2])\n        elif op == \"any\":\n            trans[idx] = (1, inst[1])\n        elif op == \"set\":\n            trans[idx] = (2, inst[1], inst[2], inst[3])\n        elif op == \"match\":\n            match_mask = 1 << idx\n\n    closure_cache = {}\n\n    def closure_of(pc):\n        cached = closure_cache.get(pc)\n        if cached is not None:\n            return cached\n        mask = 0\n        stack = [pc]\n        while stack:\n            cur = stack.pop()\n            bit = 1 << cur\n            if mask & bit:\n                continue\n            mask |= bit\n            inst = prog[cur]\n            op = inst[0]\n            if op == \"jmp\":\n                stack.append(inst[1])\n            elif op == \"split\":\n                stack.append(inst[1])\n                stack.append(inst[2])\n        closure_cache[pc] = mask\n        return mask\n\n    active = closure_of(0)\n    if not text:\n        return bool(active & match_mask)\n\n    cache = {}\n    for ch in text:\n        if active == 0:\n            return False\n        key = (active, ch)\n        nxt = cache.get(key)\n        if nxt is None:\n            nxt = 0\n            bits = active\n            while bits:\n                low = bits & -bits\n                idx = low.bit_length() - 1\n                bits ^= low\n                info = trans[idx]\n                if info is None:\n                    continue\n                kind = info[0]\n                if kind == 0:\n                    if ch == info[1]:\n                        nxt |= closure_of(info[2])\n                elif kind == 1:\n                    if ch != \"\\n\":\n                        nxt |= closure_of(info[1])\n                else:\n                    cp = ord(ch)\n                    hit = False\n                    for lo, hi in info[1]:\n                        if lo <= cp <= hi:\n                            hit = True\n                            break\n                    if hit != info[2]:\n                        nxt |= closure_of(info[3])\n            if len(cache) < 8192:\n                cache[key] = nxt\n        active = nxt\n        if active == 0:\n            return False\n\n    return bool(active & match_mask)\n\ndef full_match(pattern: str, text: str) -> bool:\n    \"\"\"Return True only when the whole text matches the pattern.\"\"\"\n    ast = Parser(pattern).parse()\n    prog = Compiler().compile(ast)\n    return _match(prog, text)\n\n__all__ = [\"full_match\", \"RegexError\"]\n```",
+   "tools_json": "[{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 1\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 1: True False\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 1: False False\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: done\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: 200000 False False 0.383s\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: False False\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: random differential ok\"},{\"name\":\"computer_file_read\",\"label\":\"Read file\",\"ok\":true,\"summary\":\"\\\"\\\"\\\"A small regular-expression engine using only Python built-ins.\\n\\nSupported syntax:\\n  literals, ., \"}]",
+   "meta": {},
+   "created_at": "2026-12-29T21:59:32.408054292+00:00"
+  }
+ ],
+ "files": [],
+ "routines": [],
+ "memories": []
+}

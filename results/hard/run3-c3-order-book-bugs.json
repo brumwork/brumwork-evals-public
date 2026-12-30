@@ -1,0 +1,58 @@
+{
+ "task": "c3-order-book-bugs",
+ "group": "Coding",
+ "title": "Find and fix the bugs in an order book",
+ "run": 3,
+ "passed": true,
+ "rule": "300 of 300 cases",
+ "void": null,
+ "seconds": 17.2,
+ "tools": [
+  "computer_exec"
+ ],
+ "events": [
+  "tool_start",
+  "tool_done",
+  "done"
+ ],
+ "model_calls": [
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 17013,
+   "cached_tokens": 16896,
+   "completion_tokens": 541,
+   "latency_ms": 4368
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14778,
+   "cached_tokens": 2048,
+   "completion_tokens": 2185,
+   "latency_ms": 11345
+  }
+ ],
+ "started_at": "2026-12-29T22:01:54Z",
+ "transcript": [
+  {
+   "role": "user",
+   "kind": "chat",
+   "content": "This limit order book has several bugs. Find and fix all of them, keeping the same function names.\n\nRules it must follow:\n- `new_book()` returns an empty book.\n- `submit(book, order)` takes a dict with id (str), owner (str), side (\"buy\" or \"sell\"), type (\"limit\" or\n  \"market\"), price (int, ignored for market orders) and qty (int > 0). It matches the order against the other\n  side and returns a list of trades `(maker_id, taker_id, price, qty)` in the order they happen.\n- Priority is best price first, then oldest first. A trade happens at the resting (maker) price.\n- A limit buy matches sells priced at or below its limit; a limit sell matches buys at or above its limit.\n- An order never trades with a resting order of the same owner: that resting order is cancelled and matching\n  goes on.\n- What is left of a limit order rests in the book. What is left of a market order is dropped.\n- A partly filled resting order keeps its place in the queue.\n- `cancel(book, order_id)` removes a resting order and returns True, or returns False if it is not resting.\n- `depth(book, side)` returns `[(price, total_qty), ...]`, best price first.\n\n```python\n\ndef new_book():\n    return {\"buy\": [], \"sell\": [], \"seq\": 0}\n\n\ndef submit(book, order):\n    side = order[\"side\"]\n    other = \"sell\" if side == \"buy\" else \"buy\"\n    left = order[\"qty\"]\n    trades = []\n    while left > 0 and book[other]:\n        best = min(book[other], key=lambda o: (o[\"price\"] if other == \"sell\" else -o[\"price\"], -o[\"seq\"]))\n        if order[\"type\"] == \"limit\":\n            if side == \"buy\" and best[\"price\"] > order[\"price\"]:\n                break\n            if side == \"sell\" and best[\"price\"] < order[\"price\"]:\n                break\n        if best[\"owner\"] == order[\"owner\"]:\n            break\n        qty = min(left, best[\"qty\"])\n        price = order[\"price\"] if order[\"type\"] == \"limit\" else best[\"price\"]\n        trades.append((best[\"id\"], order[\"id\"], price, qty))\n        best[\"qty\"] -= qty\n        left -= qty\n        if best[\"qty\"] == 0:\n            book[other].remove(best)\n        else:\n            book[\"seq\"] += 1\n            best[\"seq\"] = book[\"seq\"]\n    if left > 0 and order[\"type\"] == \"limit\":\n        book[\"seq\"] += 1\n        book[side].append({\"id\": order[\"id\"], \"owner\": order[\"owner\"], \"price\": order[\"price\"],\n                           \"qty\": left, \"seq\": book[\"seq\"]})\n    return trades\n\n\ndef cancel(book, order_id):\n    for side in (\"buy\", \"sell\"):\n        for o in book[side]:\n            if o[\"id\"] == order_id:\n                book[side].remove(o)\n                return True\n    return False\n\n\ndef depth(book, side):\n    total = {}\n    for o in book[side]:\n        total[o[\"price\"]] = total.get(o[\"price\"], 0) + o[\"qty\"]\n    return sorted(total.items(), reverse=True)\n```\n\nUse only the Python standard library. Your final reply must contain the complete solution in one ```python code block.",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T22:02:11.056817038+00:00"
+  },
+  {
+   "role": "assistant",
+   "kind": "chat",
+   "content": "```python\ndef new_book():\n    return {\"buy\": [], \"sell\": [], \"seq\": 0}\n\ndef submit(book, order):\n    side = order[\"side\"]\n    other = \"sell\" if side == \"buy\" else \"buy\"\n    left = order[\"qty\"]\n    trades = []\n    while left > 0 and book[other]:\n        if other == \"sell\":\n            best = min(book[other], key=lambda o: (o[\"price\"], o[\"seq\"]))\n        else:\n            best = min(book[other], key=lambda o: (-o[\"price\"], o[\"seq\"]))\n        if order[\"type\"] == \"limit\":\n            if side == \"buy\" and best[\"price\"] > order[\"price\"]:\n                break\n            if side == \"sell\" and best[\"price\"] < order[\"price\"]:\n                break\n        if best[\"owner\"] == order[\"owner\"]:\n            book[other].remove(best)\n            continue\n        qty = min(left, best[\"qty\"])\n        trades.append((best[\"id\"], order[\"id\"], best[\"price\"], qty))\n        best[\"qty\"] -= qty\n        left -= qty\n        if best[\"qty\"] == 0:\n            book[other].remove(best)\n    if left > 0 and order[\"type\"] == \"limit\":\n        book[\"seq\"] += 1\n        book[side].append({\"id\": order[\"id\"], \"owner\": order[\"owner\"],\n                           \"price\": order[\"price\"], \"qty\": left,\n                           \"seq\": book[\"seq\"]})\n    return trades\n\ndef cancel(book, order_id):\n    for side in (\"buy\", \"sell\"):\n        for o in book[side]:\n            if o[\"id\"] == order_id:\n                book[side].remove(o)\n                return True\n    return False\n\ndef depth(book, side):\n    total = {}\n    for o in book[side]:\n        total[o[\"price\"]] = total.get(o[\"price\"], 0) + o[\"qty\"]\n    return sorted(total.items(), reverse=(side == \"buy\"))\n```\n\nFixed four bugs: queue priority used `-seq` (newest first), trades sometimes executed at the taker's limit instead of the maker's price, same-owner resting orders were left in place instead of cancelled, partly filled resting orders were re-sequenced to the back, and `depth` returned descending order for sells as well as buys. All checks pass in a local test.",
+   "tools_json": "[{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: all ok\"}]",
+   "meta": {},
+   "created_at": "2026-12-29T22:02:27.028905856+00:00"
+  }
+ ],
+ "files": [],
+ "routines": [],
+ "memories": []
+}

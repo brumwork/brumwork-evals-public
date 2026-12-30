@@ -1,0 +1,58 @@
+{
+ "task": "m3-collatz-primes",
+ "group": "Math",
+ "title": "Sum primes whose Collatz length is prime",
+ "run": 2,
+ "passed": true,
+ "rule": "expected 29143467555, got 29143467555",
+ "void": null,
+ "seconds": 10.9,
+ "tools": [
+  "computer_exec"
+ ],
+ "events": [
+  "tool_start",
+  "tool_done",
+  "done"
+ ],
+ "model_calls": [
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14368,
+   "cached_tokens": 14016,
+   "completion_tokens": 39,
+   "latency_ms": 1604
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14028,
+   "cached_tokens": 2560,
+   "completion_tokens": 283,
+   "latency_ms": 2432
+  }
+ ],
+ "started_at": "2026-12-29T21:26:26Z",
+ "transcript": [
+  {
+   "role": "user",
+   "kind": "chat",
+   "content": "For a positive integer m, let steps(m) be the number of Collatz steps needed to reach 1 (halve if even, else 3m+1). Add up every prime p below 2,000,000 for which steps(p) is also a prime number.\n\nEnd your reply with one line in exactly this form: ANSWER: <integer>",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T21:26:29.228658116+00:00"
+  },
+  {
+   "role": "assistant",
+   "kind": "chat",
+   "content": "Sieve primes below 2,000,000, compute Collatz steps for each, keep those whose step count is prime (29,981 primes).\n\nANSWER: 29143467555",
+   "tools_json": "[{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: 29981 29143467555 530\"}]",
+   "meta": {},
+   "created_at": "2026-12-29T21:26:38.455007953+00:00"
+  }
+ ],
+ "files": [],
+ "routines": [],
+ "memories": []
+}

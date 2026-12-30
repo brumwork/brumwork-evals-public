@@ -1,0 +1,58 @@
+{
+ "task": "m2-recurrence",
+ "group": "Math",
+ "title": "The 10^15th term of a recurrence",
+ "run": 3,
+ "passed": true,
+ "rule": "expected 412730680, got 412730680",
+ "void": null,
+ "seconds": 7.1,
+ "tools": [
+  "computer_exec"
+ ],
+ "events": [
+  "tool_start",
+  "tool_done",
+  "done"
+ ],
+ "model_calls": [
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14610,
+   "cached_tokens": 14464,
+   "completion_tokens": 7,
+   "latency_ms": 2076
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14071,
+   "cached_tokens": 2048,
+   "completion_tokens": 445,
+   "latency_ms": 3496
+  }
+ ],
+ "started_at": "2026-12-29T21:54:39Z",
+ "transcript": [
+  {
+   "role": "user",
+   "kind": "chat",
+   "content": "A sequence is defined by a(0) = 3, a(1) = 1, a(2) = 4 and, for n >= 3, a(n) = 5*a(n-1) + 2*a(n-2) + 7*a(n-3) + 11. Find a(10^15) modulo 1,000,000,007.\n\nEnd your reply with one line in exactly this form: ANSWER: <integer>",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T21:54:56.067248+00:00"
+  },
+  {
+   "role": "assistant",
+   "kind": "chat",
+   "content": "ANSWER: 412730680",
+   "tools_json": "[{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: 412730680\"}]",
+   "meta": {},
+   "created_at": "2026-12-29T21:55:01.830753136+00:00"
+  }
+ ],
+ "files": [],
+ "routines": [],
+ "memories": []
+}

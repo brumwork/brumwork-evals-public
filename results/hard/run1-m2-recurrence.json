@@ -1,0 +1,58 @@
+{
+ "task": "m2-recurrence",
+ "group": "Math",
+ "title": "The 10^15th term of a recurrence",
+ "run": 1,
+ "passed": true,
+ "rule": "expected 412730680, got 412730680",
+ "void": null,
+ "seconds": 24.5,
+ "tools": [
+  "computer_exec"
+ ],
+ "events": [
+  "tool_start",
+  "tool_done",
+  "done"
+ ],
+ "model_calls": [
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 16192,
+   "cached_tokens": 2048,
+   "completion_tokens": 460,
+   "latency_ms": 3894
+  },
+  {
+   "model": "@cf/google/gemma-4-26b-a4b-it",
+   "status_code": 200,
+   "prompt_tokens": 13659,
+   "cached_tokens": 0,
+   "completion_tokens": 2308,
+   "latency_ms": 19906
+  }
+ ],
+ "started_at": "2026-12-29T21:27:10Z",
+ "transcript": [
+  {
+   "role": "user",
+   "kind": "chat",
+   "content": "A sequence is defined by a(0) = 3, a(1) = 1, a(2) = 4 and, for n >= 3, a(n) = 5*a(n-1) + 2*a(n-2) + 7*a(n-3) + 11. Find a(10^15) modulo 1,000,000,007.\n\nEnd your reply with one line in exactly this form: ANSWER: <integer>",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T21:27:11.146860693+00:00"
+  },
+  {
+   "role": "assistant",
+   "kind": "chat",
+   "content": "```python\ndef multiply(A, B, mod):\n    C = [[0]*4 for _ in range(4)]\n    for i in range(4):\n        for k in range(4):\n            if A[i][k] == 0: continue\n            for j in range(4):\n                C[i][j] = (C[i][j] + A[i][k] * B[k][j]) % mod\n    return C\n\ndef power(A, p, mod):\n    res = [[0]*4 for _ in range(4)]\n    for i in range(4): res[i][i] = 1\n    while p > 0:\n        if p % 2 == 1:\n            res = multiply(res, A, mod)\n        A = multiply(A, A, mod)\n        p //= 2\n    return res\n\nMOD = 1_000_000_007\nM = [[5, 2, 7, 11], [1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 0, 1]]\nV2 = [4, 1, 3, 1]\nn = 10**15\nMk = power(M, n - 2, MOD)\nan = sum(Mk[0][i] * V2[i] for i in range(4)) % MOD\nprint(an)\n```\n\nANSWER: 412730680",
+   "tools_json": "[{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: 412730680\"}]",
+   "meta": {},
+   "created_at": "2026-12-29T21:27:35.288312588+00:00"
+  }
+ ],
+ "files": [],
+ "routines": [],
+ "memories": []
+}

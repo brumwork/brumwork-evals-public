@@ -1,0 +1,80 @@
+{
+ "task": "m4-determinant",
+ "group": "Math",
+ "title": "Exact determinant of a 10 x 10 matrix",
+ "run": 2,
+ "passed": true,
+ "rule": "expected -61540204726, got -61540204726",
+ "void": null,
+ "seconds": 11.1,
+ "tools": [
+  "computer_exec",
+  "computer_exec",
+  "computer_exec"
+ ],
+ "events": [
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "done"
+ ],
+ "model_calls": [
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 15647,
+   "cached_tokens": 15360,
+   "completion_tokens": 33,
+   "latency_ms": 1550
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 15164,
+   "cached_tokens": 14848,
+   "completion_tokens": 431,
+   "latency_ms": 2902
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14696,
+   "cached_tokens": 14336,
+   "completion_tokens": 416,
+   "latency_ms": 2437
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14266,
+   "cached_tokens": 3072,
+   "completion_tokens": 290,
+   "latency_ms": 2108
+  }
+ ],
+ "started_at": "2026-12-29T21:26:40Z",
+ "transcript": [
+  {
+   "role": "user",
+   "kind": "chat",
+   "content": "Compute the exact determinant of this 10 x 10 integer matrix:\n -7  -7  -1   0   9   9   0  -9   7  -9\n  5   4  -4  -4   8   2   0   7   3  -2\n -4  -6  -7   9   6   3  -4  -9  -8   7\n  6   5  -3   8  -8   7  -4   2  -6   9\n -2   8  -8  -3   7  -4   6   4   7   2\n -1  -6   1   1  -5  -7   8   4  -2   8\n -5   2  -9  -7   0   7   1   3  -6   6\n  4   7  -3   7   3  -2   8  -8  -4   6\n -7  -3  -5   7   0  -2  -3   4  -1  -3\n  3   6  -2   5   1  -1   1  -8   9  -3\n\nEnd your reply with one line in exactly this form: ANSWER: <integer>",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T21:26:57.173311915+00:00"
+  },
+  {
+   "role": "assistant",
+   "kind": "chat",
+   "content": "The determinant is **-61,540,204,726** (verified by two independent exact-arithmetic methods).\n\nANSWER: -61540204726",
+   "tools_json": "[{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 1\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: -61540204726\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: -61540204726\"}]",
+   "meta": {},
+   "created_at": "2026-12-29T21:27:07.205730995+00:00"
+  }
+ ],
+ "files": [],
+ "routines": [],
+ "memories": []
+}

@@ -1,0 +1,103 @@
+{
+ "task": "10-analisis-file",
+ "group": "Komputer",
+ "title": "Analisis file penjualan 300 baris",
+ "run": 3,
+ "passed": true,
+ "rule": "harus Medan=41082000, Surabaya=40000500, Bandung=39576000",
+ "void": null,
+ "seconds": 14.3,
+ "tools": [
+  "open_attachment",
+  "computer_exec",
+  "computer_exec",
+  "computer_exec",
+  "computer_exec"
+ ],
+ "events": [
+  "clear_stream",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "done"
+ ],
+ "model_calls": [
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 15616,
+   "cached_tokens": 15360,
+   "completion_tokens": 200,
+   "latency_ms": 2351
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 15180,
+   "cached_tokens": 14976,
+   "completion_tokens": 223,
+   "latency_ms": 2112
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14796,
+   "cached_tokens": 14592,
+   "completion_tokens": 240,
+   "latency_ms": 2404
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14431,
+   "cached_tokens": 14208,
+   "completion_tokens": 214,
+   "latency_ms": 2074
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14224,
+   "cached_tokens": 14080,
+   "completion_tokens": 72,
+   "latency_ms": 1371
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14112,
+   "cached_tokens": 3072,
+   "completion_tokens": 78,
+   "latency_ms": 1616
+  }
+ ],
+ "started_at": "2026-12-29T23:03:27Z",
+ "transcript": [
+  {
+   "role": "user",
+   "kind": "chat",
+   "content": "Hitung omzet per kota dari file ini. Sebutkan 3 kota teratas beserta angkanya.\n\n[Attachment: penjualan-november.csv](/api/attachments/ID)",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T23:03:44.765215717+00:00"
+  },
+  {
+   "role": "assistant",
+   "kind": "chat",
+   "content": "Omzet = jumlah × harga_satuan, dihitung dari 300 baris (1–30 Nov 2026, 6 kota).\n\nTiga kota teratas:\n\n| # | Kota | Omzet |\n|---|---|---|\n| 1 | Medan | Rp41.082.000 |\n| 2 | Surabaya | Rp40.000.500 |\n| 3 | Bandung | Rp39.576.000 |\n\nTotal semua kota Rp220.873.000.\n\nCatatan: ada 2 baris ganda persis di Surabaya (20 Nov: 29 × 27.500 dan 14 Nov: 23 × 15.000). Kalau duplikat itu dibuang, Surabaya turun ke Rp38.858.000 sehingga Bandung naik ke peringkat 2 dan total jadi Rp219.730.500 — urutan 3 besar tetap Medan, Bandung, Surabaya.",
+   "tools_json": "[{\"name\":\"open_attachment\",\"label\":\"Opened attachment\",\"ok\":true,\"summary\":\"Completed\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: tanggal,kota,jumlah,harga_satuan\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: rows 300 bad 0\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: kota unik: ['Bandung', 'Denpasar', 'Makassar', 'Medan', 'Semarang', 'Sur\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: DUP: {'tanggal': '2026-11-20', 'kota': 'Surabaya', 'jumlah': '29', 'harg\"}]",
+   "meta": {},
+   "created_at": "2026-12-29T23:03:57.569050745+00:00"
+  }
+ ],
+ "files": [],
+ "routines": [],
+ "memories": []
+}

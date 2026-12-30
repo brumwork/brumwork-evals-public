@@ -1,0 +1,45 @@
+{
+ "task": "02-zona-waktu",
+ "group": "Hitung",
+ "title": "Cari jam meeting lintas 3 zona waktu",
+ "run": 2,
+ "passed": true,
+ "rule": "harus 15.30-17.00 WIB",
+ "seconds": 5.9,
+ "tools": [],
+ "events": [
+  "done"
+ ],
+ "model_calls": [
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14076,
+   "cached_tokens": 0,
+   "completion_tokens": 457,
+   "latency_ms": 4343
+  }
+ ],
+ "started_at": "2026-12-29T20:01:42Z",
+ "transcript": [
+  {
+   "role": "user",
+   "kind": "chat",
+   "content": "Cari jam kosong yang sama buat meeting hari ini, jawab dalam WIB.\n- Rina (Jakarta, WIB): kosong 09.00-12.00 dan 15.00-18.00\n- Budi (Makassar, WITA): kosong 10.00-11.00 dan 16.30-18.00\n- Kenji (Tokyo, JST): kosong 17.00-19.30",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T20:01:59.057026014+00:00"
+  },
+  {
+   "role": "assistant",
+   "kind": "chat",
+   "content": "Satu-satunya irisan bertiga hari ini: **15.30–17.00 WIB**.\n\nCek per orang (dalam WIB):\n- Rina: 09.00–12.00 & 15.00–18.00 → 15.00–18.00 ✓\n- Budi (WITA = WIB+1): 10.00–11.00 → 09.00–10.00; 16.30–18.00 → 15.30–17.00 ✓\n- Kenji (JST = WIB+2): 17.00–19.30 → 15.00–17.30 ✓\n\nIrisan: 15.30–17.00 WIB (durasi 1,5 jam). Pagi tidak bisa karena Kenji baru kosong mulai 15.00 WIB.",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T20:02:03.509016346+00:00"
+  }
+ ],
+ "files": [],
+ "routines": [],
+ "memories": []
+}

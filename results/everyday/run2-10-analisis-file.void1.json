@@ -1,0 +1,279 @@
+{
+ "task": "10-analisis-file",
+ "group": "Komputer",
+ "title": "Analisis file penjualan 300 baris",
+ "run": 2,
+ "passed": false,
+ "rule": "harus Medan=41082000, Surabaya=40000500, Bandung=39576000",
+ "seconds": 179.4,
+ "tools": [
+  "open_attachment",
+  "computer_wait",
+  "open_attachment",
+  "computer_wait",
+  "open_attachment",
+  "computer_wait",
+  "open_attachment",
+  "computer_boot",
+  "computer_wait",
+  "open_attachment",
+  "computer_wait",
+  "open_attachment",
+  "computer_exec",
+  "computer_wait",
+  "computer_wait",
+  "open_attachment",
+  "computer_wait",
+  "open_attachment",
+  "web_fetch",
+  "computer_wait",
+  "open_attachment"
+ ],
+ "events": [
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "done"
+ ],
+ "model_calls": [
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 17349,
+   "cached_tokens": 17216,
+   "completion_tokens": 211,
+   "latency_ms": 3091
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 17238,
+   "cached_tokens": 16640,
+   "completion_tokens": 67,
+   "latency_ms": 1941
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 17123,
+   "cached_tokens": 16896,
+   "completion_tokens": 93,
+   "latency_ms": 2112
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 16846,
+   "cached_tokens": 16256,
+   "completion_tokens": 200,
+   "latency_ms": 2639
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 16690,
+   "cached_tokens": 16448,
+   "completion_tokens": 66,
+   "latency_ms": 2256
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 16456,
+   "cached_tokens": 16128,
+   "completion_tokens": 212,
+   "latency_ms": 2625
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 16290,
+   "cached_tokens": 15936,
+   "completion_tokens": 84,
+   "latency_ms": 1754
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 16187,
+   "cached_tokens": 15488,
+   "completion_tokens": 40,
+   "latency_ms": 1607
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 15987,
+   "cached_tokens": 15680,
+   "completion_tokens": 178,
+   "latency_ms": 2301
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 15686,
+   "cached_tokens": 15104,
+   "completion_tokens": 216,
+   "latency_ms": 2596
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 15530,
+   "cached_tokens": 15424,
+   "completion_tokens": 67,
+   "latency_ms": 1533
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 15455,
+   "cached_tokens": 15296,
+   "completion_tokens": 52,
+   "latency_ms": 1467
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 15344,
+   "cached_tokens": 14976,
+   "completion_tokens": 67,
+   "latency_ms": 1539
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 15154,
+   "cached_tokens": 0,
+   "completion_tokens": 168,
+   "latency_ms": 2569
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 15023,
+   "cached_tokens": 14912,
+   "completion_tokens": 45,
+   "latency_ms": 1435
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14912,
+   "cached_tokens": 14784,
+   "completion_tokens": 67,
+   "latency_ms": 1662
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14814,
+   "cached_tokens": 14656,
+   "completion_tokens": 76,
+   "latency_ms": 1717
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14683,
+   "cached_tokens": 14592,
+   "completion_tokens": 87,
+   "latency_ms": 1811
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14592,
+   "cached_tokens": 14464,
+   "completion_tokens": 69,
+   "latency_ms": 1778
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14471,
+   "cached_tokens": 14336,
+   "completion_tokens": 77,
+   "latency_ms": 1636
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14352,
+   "cached_tokens": 3072,
+   "completion_tokens": 97,
+   "latency_ms": 1790
+  },
+  {
+   "model": "@cf/google/gemma-4-26b-a4b-it",
+   "status_code": 200,
+   "prompt_tokens": 13722,
+   "cached_tokens": 0,
+   "completion_tokens": 170,
+   "latency_ms": 5638
+  }
+ ],
+ "started_at": "2026-12-29T20:06:25Z",
+ "transcript": [
+  {
+   "role": "user",
+   "kind": "chat",
+   "content": "Hitung omzet per kota dari file ini. Sebutkan 3 kota teratas beserta angkanya.\n\n[Attachment: penjualan-november.csv](/api/attachments/ID)",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T20:06:42.134459741+00:00"
+  },
+  {
+   "role": "assistant",
+   "kind": "chat",
+   "content": "Belum bisa membaca lampirannya: Desktop 1 masih dalam proses startup (sandbox belum siap), jadi file `penjualan-november.csv` belum bisa disalin ke workspace. Coba kirim ulang file atau pesan ini beberapa saat lagi, lalu saya hitung omzet per kotanya.",
+   "tools_json": "[{\"name\":\"open_attachment\",\"label\":\"Opened attachment\",\"ok\":false,\"summary\":\"tool error: sandbox exec HTTP 503 Service Unavailable: {\\\"error\\\": \\\"A desktop server is starting. It t\"},{\"name\":\"computer_wait\",\"label\":\"Waited briefly\",\"ok\":true,\"summary\":\"Completed\"},{\"name\":\"open_attachment\",\"label\":\"Opened attachment\",\"ok\":false,\"summary\":\"tool error: sandbox exec HTTP 503 Service Unavailable: {\\\"error\\\": \\\"A desktop server is starting. It t\"},{\"name\":\"computer_wait\",\"label\":\"Waited briefly\",\"ok\":true,\"summary\":\"Completed\"},{\"name\":\"open_attachment\",\"label\":\"Opened attachment\",\"ok\":false,\"summary\":\"tool error: sandbox exec HTTP 503 Service Unavailable: {\\\"error\\\": \\\"A desktop server is starting. It t\"},{\"name\":\"computer_wait\",\"label\":\"Waited briefly\",\"ok\":true,\"summary\":\"Completed\"},{\"name\":\"open_attachment\",\"label\":\"Opened attachment\",\"ok\":false,\"summary\":\"tool error: sandbox exec HTTP 503 Service Unavailable: {\\\"error\\\": \\\"A desktop server is starting. It t\"},{\"name\":\"computer_boot\",\"label\":\"Woke computer\",\"ok\":false,\"summary\":\"tool error: sandbox boot HTTP 503 Service Unavailable: {\\\"error\\\": \\\"A desktop server is starting. It t\"},{\"name\":\"computer_wait\",\"label\":\"Waited briefly\",\"ok\":true,\"summary\":\"Completed\"},{\"name\":\"open_attachment\",\"label\":\"Opened attachment\",\"ok\":false,\"summary\":\"tool error: sandbox exec HTTP 503 Service Unavailable: {\\\"error\\\": \\\"A desktop server is starting. It t\"},{\"name\":\"computer_wait\",\"label\":\"Waited briefly\",\"ok\":true,\"summary\":\"Completed\"},{\"name\":\"open_attachment\",\"label\":\"Opened attachment\",\"ok\":false,\"summary\":\"tool error: sandbox exec HTTP 503 Service Unavailable: {\\\"error\\\": \\\"A desktop server is starting. It t\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":false,\"summary\":\"tool error: sandbox exec HTTP 503 Service Unavailable: {\\\"error\\\": \\\"A desktop server is starting. It t\"},{\"name\":\"computer_wait\",\"label\":\"Waited briefly\",\"ok\":true,\"summary\":\"Completed\"},{\"name\":\"computer_wait\",\"label\":\"Waited briefly\",\"ok\":true,\"summary\":\"Completed\"},{\"name\":\"open_attachment\",\"label\":\"Opened attachment\",\"ok\":false,\"summary\":\"tool error: sandbox exec HTTP 503 Service Unavailable: {\\\"error\\\": \\\"A desktop server is starting. It t\"},{\"name\":\"computer_wait\",\"label\":\"Waited briefly\",\"ok\":true,\"summary\":\"Completed\"},{\"name\":\"open_attachment\",\"label\":\"Opened attachment\",\"ok\":false,\"summary\":\"tool error: sandbox exec HTTP 503 Service Unavailable: {\\\"error\\\": \\\"A desktop server is starting. It t\"},{\"name\":\"web_fetch\",\"label\":\"Fetched webpage\",\"ok\":false,\"summary\":\"tool error: the site answered with HTTP 401 Unauthorized instead of the page: {\\\"error\\\":\\\"authenticati\"},{\"name\":\"computer_wait\",\"label\":\"Waited briefly\",\"ok\":true,\"summary\":\"Completed\"},{\"name\":\"open_attachment\",\"label\":\"Opened attachment\",\"ok\":false,\"summary\":\"tool error: sandbox exec HTTP 503 Service Unavailable: {\\\"error\\\": \\\"A desktop server is starting. It t\"}]",
+   "meta": {},
+   "created_at": "2026-12-29T20:09:40.312508999+00:00"
+  }
+ ],
+ "files": [],
+ "routines": [],
+ "memories": [
+  "{\"bot_id\": \"ID\", \"category\": \"pinned_profile\", \"content\": \"Kantor operator tutup buku setiap tanggal 23.\", \"created_at\": \"2026-12-29T20:03:24.780574875+00:00\", \"id\": \"ID\", \"importance\": 9, \"scope\": \"user\"}"
+ ]
+}

@@ -1,0 +1,179 @@
+{
+ "task": "c2-sql-engine",
+ "group": "Coding",
+ "title": "Write a small SQL engine that behaves like SQLite",
+ "run": 1,
+ "passed": true,
+ "rule": "400 of 400 cases",
+ "void": null,
+ "seconds": 220.8,
+ "tools": [
+  "computer_exec",
+  "computer_exec",
+  "computer_exec",
+  "computer_exec",
+  "computer_exec",
+  "computer_exec",
+  "computer_exec",
+  "computer_exec",
+  "computer_exec",
+  "computer_exec",
+  "computer_exec",
+  "computer_exec"
+ ],
+ "events": [
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "done"
+ ],
+ "model_calls": [
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 51320,
+   "cached_tokens": 50688,
+   "completion_tokens": 6998,
+   "latency_ms": 23616
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 50678,
+   "cached_tokens": 50240,
+   "completion_tokens": 318,
+   "latency_ms": 4123
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 50271,
+   "cached_tokens": 49152,
+   "completion_tokens": 217,
+   "latency_ms": 3230
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 48256,
+   "cached_tokens": 47104,
+   "completion_tokens": 1386,
+   "latency_ms": 11286
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 46254,
+   "cached_tokens": 46080,
+   "completion_tokens": 1271,
+   "latency_ms": 7685
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 45910,
+   "cached_tokens": 45568,
+   "completion_tokens": 228,
+   "latency_ms": 3553
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 44993,
+   "cached_tokens": 44544,
+   "completion_tokens": 581,
+   "latency_ms": 5569
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 44049,
+   "cached_tokens": 41984,
+   "completion_tokens": 568,
+   "latency_ms": 5241
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 41469,
+   "cached_tokens": 40960,
+   "completion_tokens": 902,
+   "latency_ms": 6500
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 32528,
+   "cached_tokens": 32256,
+   "completion_tokens": 8893,
+   "latency_ms": 33838
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 26149,
+   "cached_tokens": 25600,
+   "completion_tokens": 6157,
+   "latency_ms": 38711
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 25357,
+   "cached_tokens": 24576,
+   "completion_tokens": 580,
+   "latency_ms": 5107
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14240,
+   "cached_tokens": 3072,
+   "completion_tokens": 10564,
+   "latency_ms": 68959
+  }
+ ],
+ "started_at": "2026-12-29T21:31:23Z",
+ "transcript": [
+  {
+   "role": "user",
+   "kind": "chat",
+   "content": "Write a small SQL engine in Python, without importing `sqlite3` or any database library.\nProvide `query(tables, sql)`. `tables` maps a table name to a list of dict rows with the same keys; values are int, str or None. Return a list of rows, each a list of values in SELECT order.\nSupport: `SELECT` of columns, `*`, and COUNT(*), COUNT(col), SUM(col), MIN(col), MAX(col), AVG(col); `FROM t`; optional `JOIN u ON t.a = u.b` (inner join, columns may be written `t.col`); `WHERE` with =, !=, <, <=, >, >=, IS NULL, IS NOT NULL, AND, OR, NOT and parentheses; `GROUP BY col`; `ORDER BY` one or more columns with ASC or DESC; `LIMIT n`. Strings are written in single quotes. Keywords are case-insensitive. NULL handling, three-valued logic and NULL ordering must behave exactly like SQLite.\n\nUse only the Python standard library. Your final reply must contain the complete solution in one ```python code block.",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T21:31:39.254237532+00:00"
+  },
+  {
+   "role": "assistant",
+   "kind": "chat",
+   "content": "```python\n\"\"\"A small SQL query engine using only the Python standard library.\"\"\"\n\nimport itertools\nimport re\nfrom functools import cmp_to_key\n\nclass _Token:\n    __slots__ = (\"kind\", \"value\", \"quoted\")\n\n    def __init__(self, kind, value, quoted=False):\n        self.kind = kind\n        self.value = value\n        self.quoted = quoted\n\ndef _tokenize(sql):\n    tokens = []\n    i = 0\n    n = len(sql)\n\n    while i < n:\n        ch = sql[i]\n\n        if ch.isspace():\n            i += 1\n            continue\n\n        if ch == \"'\":\n            i += 1\n            parts = []\n            while i < n:\n                if sql[i] == \"'\":\n                    if i + 1 < n and sql[i + 1] == \"'\":\n                        parts.append(\"'\")\n                        i += 2\n                    else:\n                        i += 1\n                        break\n                else:\n                    parts.append(sql[i])\n                    i += 1\n            else:\n                raise ValueError(\"unterminated string literal\")\n            tokens.append(_Token(\"STRING\", \"\".join(parts)))\n            continue\n\n        if ch in ('\"', '`', '['):\n            closing = {'\"': '\"', '`': '`', '[': ']'}[ch]\n            i += 1\n            parts = []\n            while i < n:\n                if sql[i] == closing:\n                    if closing == '\"' and i + 1 < n and sql[i + 1] == '\"':\n                        parts.append('\"')\n                        i += 2\n                    else:\n                        i += 1\n                        break\n                else:\n                    parts.append(sql[i])\n                    i += 1\n            else:\n                raise ValueError(\"unterminated quoted identifier\")\n            tokens.append(_Token(\"IDENT\", \"\".join(parts), True))\n            continue\n\n        if ch.isdigit() or (ch == \".\" and i + 1 < n and sql[i + 1].isdigit()):\n            start = i\n            while i < n and sql[i].isdigit():\n                i += 1\n            is_float = False\n            if i < n and sql[i] == \".\":\n                is_float = True\n                i += 1\n                while i < n and sql[i].isdigit():\n                    i += 1\n            if i < n and sql[i] in \"eE\":\n                j = i + 1\n                if j < n and sql[j] in \"+-\":\n                    j += 1\n                if j < n and sql[j].isdigit():\n                    is_float = True\n                    i = j\n                    while i < n and sql[i].isdigit():\n                        i += 1\n            text = sql[start:i]\n            tokens.append(_Token(\"NUMBER\", float(text) if is_float else int(text)))\n            continue\n\n        if ch.isalpha() or ch == \"_\" or ch == \"$\":\n            start = i\n            i += 1\n            while i < n and (sql[i].isalnum() or sql[i] in \"_$\"):\n                i += 1\n            tokens.append(_Token(\"IDENT\", sql[start:i]))\n            continue\n\n        two = sql[i:i + 2]\n        if two in (\"<=\", \">=\", \"!=\", \"<>\"):\n            tokens.append(_Token(\"OP\", two))\n            i += 2\n            continue\n\n        if ch in \"=<>+-*/(),.;\":\n            if ch in \"=<>\":\n                tokens.append(_Token(\"OP\", ch))\n            else:\n                tokens.append(_Token(ch, ch))\n            i += 1\n            continue\n\n        raise ValueError(\"unexpected character %r\" % ch)\n\n    tokens.append(_Token(\"EOF\", None))\n    return tokens\n\n_AGGREGATE_FUNCS = {\"COUNT\", \"SUM\", \"MIN\", \"MAX\", \"AVG\"}\n\n_ALIAS_STOP_KEYWORDS = {\n    \"FROM\", \"WHERE\", \"GROUP\", \"ORDER\", \"LIMIT\", \"JOIN\", \"INNER\", \"LEFT\",\n    \"RIGHT\", \"FULL\", \"OUTER\", \"CROSS\", \"ON\", \"AS\", \"ASC\", \"DESC\", \"UNION\",\n    \"HAVING\", \"NULLS\", \"OFFSET\",\n}\n\nclass _Parser:\n    def __init__(self, tokens):\n        self.tokens = tokens\n        self.pos = 0\n\n    def peek(self, offset=0):\n        idx = self.pos + offset\n        if idx >= len(self.tokens):\n            return self.tokens[-1]\n        return self.tokens[idx]\n\n    def advance(self):\n        tok = self.peek()\n        self.pos += 1\n        return tok\n\n    def at_kw(self, keyword):\n        tok = self.peek()\n        return tok.kind == \"IDENT\" and not tok.quoted and tok.value.upper() == keyword\n\n    def consume_kw(self, keyword):\n        if self.at_kw(keyword):\n            self.pos += 1\n            return True\n        return False\n\n    def expect_kw(self, keyword):\n        if not self.consume_kw(keyword):\n            raise ValueError(\"expected %s, got %r\" % (keyword, self.peek().value))\n\n    def at_kind(self, kind):\n        return self.peek().kind == kind\n\n    def consume_kind(self, kind):\n        if self.at_kind(kind):\n            self.pos += 1\n            return True\n        return False\n\n    def expect_kind(self, kind):\n        tok = self.peek()\n        if tok.kind != kind:\n            raise ValueError(\"expected %s, got %r\" % (kind, tok.value))\n        self.pos += 1\n        return tok\n\n    def expect_ident(self):\n        tok = self.peek()\n        if tok.kind != \"IDENT\":\n            raise ValueError(\"expected identifier, got %r\" % (tok.value,))\n        self.pos += 1\n        return tok.value\n\n    def parse_statement(self):\n        self.expect_kw(\"SELECT\")\n        select_items = self.parse_select_list()\n        self.expect_kw(\"FROM\")\n\n        sources = []\n        table_name, alias = self.parse_table_ref()\n        sources.append({\"table\": table_name, \"alias\": alias, \"on\": None})\n\n        while True:\n            if self.at_kw(\"INNER\"):\n                self.advance()\n                self.expect_kw(\"JOIN\")\n            elif self.consume_kw(\"JOIN\"):\n                pass\n            else:\n                break\n\n            table_name, alias = self.parse_table_ref()\n            self.expect_kw(\"ON\")\n            on_expr = self.parse_expr()\n            sources.append({\"table\": table_name, \"alias\": alias, \"on\": on_expr})\n\n        where_expr = None\n        if self.consume_kw(\"WHERE\"):\n            where_expr = self.parse_expr()\n\n        group_by = []\n        if self.consume_kw(\"GROUP\"):\n            self.expect_kw(\"BY\")\n            group_by = self.parse_expr_list()\n\n        order_by = []\n        if self.consume_kw(\"ORDER\"):\n            self.expect_kw(\"BY\")\n            while True:\n                expr = self.parse_expr()\n                desc = False\n                if self.consume_kw(\"ASC\"):\n                    desc = False\n                elif self.consume_kw(\"DESC\"):\n                    desc = True\n                order_by.append((expr, desc))\n                if not self.consume_kind(\",\"):\n                    break\n\n        limit = None\n        if self.consume_kw(\"LIMIT\"):\n            sign = 1\n            if self.consume_kind(\"-\"):\n                sign = -1\n            elif self.consume_kind(\"+\"):\n                sign = 1\n            tok = self.expect_kind(\"NUMBER\")\n            if not isinstance(tok.value, int):\n                raise ValueError(\"LIMIT must be an integer\")\n            limit = sign * tok.value\n\n        while self.consume_kind(\";\"):\n            pass\n        if not self.at_kind(\"EOF\"):\n            raise ValueError(\"unexpected token %r\" % (self.peek().value,))\n\n        return {\n            \"select\": select_items,\n            \"sources\": sources,\n            \"where\": where_expr,\n            \"group_by\": group_by,\n            \"order_by\": order_by,\n            \"limit\": limit,\n        }\n\n    def parse_select_list(self):\n        items = []\n        while True:\n            if self.consume_kind(\"*\"):\n                items.append((\"star\", None))\n            elif (self.peek().kind == \"IDENT\" and\n                  self.peek(1).kind == \".\" and\n                  self.peek(2).kind == \"*\"):\n                qualifier = self.advance().value\n                self.advance()\n                self.advance()\n                items.append((\"star\", qualifier))\n            else:\n                expr = self.parse_expr()\n                alias = None\n                if self.consume_kw(\"AS\"):\n                    alias = self.expect_ident()\n                else:\n                    tok = self.peek()\n                    if (tok.kind == \"IDENT\" and\n                            (tok.quoted or tok.value.upper() not in _ALIAS_STOP_KEYWORDS)):\n                        alias = self.advance().value\n                items.append((\"expr\", expr, alias))\n\n            if not self.consume_kind(\",\"):\n                break\n        return items\n\n    def parse_table_ref(self):\n        table_name = self.expect_ident()\n        alias = None\n        if self.consume_kw(\"AS\"):\n            alias = self.expect_ident()\n        else:\n            tok = self.peek()\n            if (tok.kind == \"IDENT\" and\n                    (tok.quoted or tok.value.upper() not in _ALIAS_STOP_KEYWORDS)):\n                alias = self.advance().value\n        return table_name, alias\n\n    def parse_expr_list(self):\n        exprs = [self.parse_expr()]\n        while self.consume_kind(\",\"):\n            exprs.append(self.parse_expr())\n        return exprs\n\n    def parse_expr(self):\n        return self.parse_or()\n\n    def parse_or(self):\n        left = self.parse_and()\n        while self.consume_kw(\"OR\"):\n            right = self.parse_and()\n            left = (\"bin\", \"OR\", left, right)\n        return left\n\n    def parse_and(self):\n        left = self.parse_not()\n        while self.consume_kw(\"AND\"):\n            right = self.parse_not()\n            left = (\"bin\", \"AND\", left, right)\n        return left\n\n    def parse_not(self):\n        if self.consume_kw(\"NOT\"):\n            return (\"not\", self.parse_not())\n        return self.parse_comparison()\n\n    def parse_comparison(self):\n        left = self.parse_primary()\n\n        if self.consume_kw(\"IS\"):\n            is_not = self.consume_kw(\"NOT\")\n            self.expect_kw(\"NULL\")\n            return (\"isnull\", left, is_not)\n\n        tok = self.peek()\n        if tok.kind == \"OP\" and tok.value in (\"=\", \"!=\", \"<>\", \"<\", \"<=\", \">\", \">=\"):\n            op = self.advance().value\n            if op == \"<>\":\n                op = \"!=\"\n            right = self.parse_primary()\n            return (\"bin\", op, left, right)\n\n        return left\n\n    def parse_primary(self):\n        tok = self.peek()\n\n        if tok.kind == \"NUMBER\":\n            self.advance()\n            return (\"lit\", tok.value)\n\n        if tok.kind == \"STRING\":\n            self.advance()\n            return (\"lit\", tok.value)\n\n        if tok.kind == \"(\":\n            self.advance()\n            expr = self.parse_expr()\n            self.expect_kind(\")\")\n            return expr\n\n        if tok.kind == \"-\":\n            self.advance()\n            return (\"neg\", self.parse_primary())\n\n        if tok.kind == \"+\":\n            self.advance()\n            return self.parse_primary()\n\n        if tok.kind == \"IDENT\":\n            name = self.advance().value\n            upper = name.upper()\n\n            if not tok.quoted and upper == \"NULL\":\n                return (\"lit\", None)\n            if not tok.quoted and upper == \"TRUE\":\n                return (\"lit\", 1)\n            if not tok.quoted and upper == \"FALSE\":\n                return (\"lit\", 0)\n\n            if self.consume_kind(\"(\"):\n                if upper not in _AGGREGATE_FUNCS:\n                    raise ValueError(\"unsupported function %s\" % name)\n                if self.consume_kind(\"*\"):\n                    self.expect_kind(\")\")\n                    return (\"call\", upper, None, True)\n                if self.at_kind(\")\"):\n                    raise ValueError(\"function %s requires an argument\" % name)\n                arg = self.parse_expr()\n                self.expect_kind(\")\")\n                return (\"call\", upper, arg, False)\n\n            if self.consume_kind(\".\"):\n                return (\"col\", name, self.expect_ident())\n\n            return (\"col\", None, name)\n\n        raise ValueError(\"unexpected token %r in expression\" % (tok.value,))\n\nclass _Source:\n    __slots__ = (\"table\", \"alias\", \"columns\", \"rows\", \"tuples\")\n\n    def __init__(self, table_name, alias, table_rows):\n        self.table = table_name\n        self.alias = alias if alias is not None else table_name\n        columns = []\n        seen = set()\n        for r in table_rows:\n            for key in r.keys():\n                if key not in seen:\n                    seen.add(key)\n                    columns.append(key)\n        self.columns = columns\n        self.rows = table_rows\n        self.tuples = [tuple(r.get(col) for col in columns) for r in table_rows]\n\nclass _SchemaColumn:\n    __slots__ = (\"source_alias\", \"name\", \"index\")\n\n    def __init__(self, source_alias, name, index):\n        self.source_alias = source_alias\n        self.name = name\n        self.index = index\n\nclass _Schema:\n    def __init__(self):\n        self.columns = []\n\n    def add_source(self, source):\n        for name in source.columns:\n            self.columns.append(_SchemaColumn(source.alias, name, len(self.columns)))\n\ndef _lookup_table(tables, name):\n    if name in tables:\n        return tables[name]\n    folded = name.casefold()\n    for key, value in tables.items():\n        if key.casefold() == folded:\n            return value\n    raise ValueError(\"no such table: %s\" % name)\n\ndef _resolve_column(schema, qualifier, name):\n    name_folded = name.casefold()\n    qualifier_folded = qualifier.casefold() if qualifier is not None else None\n    matches = []\n    for col in schema.columns:\n        if col.name.casefold() != name_folded:\n            continue\n        if qualifier_folded is not None and col.source_alias.casefold() != qualifier_folded:\n            continue\n        matches.append(col.index)\n\n    if not matches:\n        if qualifier is not None:\n            raise ValueError(\"no such column: %s.%s\" % (qualifier, name))\n        raise ValueError(\"no such column: %s\" % name)\n    if len(matches) > 1:\n        if qualifier is not None:\n            raise ValueError(\"ambiguous column: %s.%s\" % (qualifier, name))\n        raise ValueError(\"ambiguous column: %s\" % name)\n    return matches[0]\n\n_NUMBER_RE = re.compile(\n    r\"[+-]?(?:(?:\\d+(?:\\.\\d*)?)|(?:\\.\\d+))(?:[eE][+-]?\\d+)?\"\n)\n\ndef _is_number(v):\n    return isinstance(v, (int, float)) and not isinstance(v, bool)\n\ndef _value_rank(v):\n    if v is None:\n        return 0\n    if _is_number(v):\n        return 1\n    if isinstance(v, str):\n        return 2\n    return 3\n\ndef _compare_nonnull(a, b):\n    ra = _value_rank(a)\n    rb = _value_rank(b)\n    if ra != rb:\n        return -1 if ra < rb else 1\n    if ra in (1, 2):\n        if a < b:\n            return -1\n        if a > b:\n            return 1\n        return 0\n    if a == b:\n        return 0\n    return -1 if str(a) < str(b) else 1\n\ndef _compare_values(a, b):\n    if a is None and b is None:\n        return 0\n    if a is None:\n        return -1\n    if b is None:\n        return 1\n    return _compare_nonnull(a, b)\n\ndef _sql_compare(op, a, b):\n    if a is None or b is None:\n        return None\n    c = _compare_values(a, b)\n    if op == \"=\":\n        result = c == 0\n    elif op == \"!=\":\n        result = c != 0\n    elif op == \"<\":\n        result = c < 0\n    elif op == \"<=\":\n        result = c <= 0\n    elif op == \">\":\n        result = c > 0\n    elif op == \">=\":\n        result = c >= 0\n    else:\n        raise ValueError(\"unknown comparison operator %r\" % op)\n    return 1 if result else 0\n\ndef _numeric_prefix(value):\n    if _is_number(value):\n        return value\n    if isinstance(value, str):\n        m = _NUMBER_RE.match(value.lstrip())\n        if m:\n            text = m.group(0)\n            try:\n                if any(c in text for c in \".eE\"):\n                    return float(text)\n                return int(text)\n            except ValueError:\n                return 0.0\n        return 0.0\n    return 0.0\n\ndef _sql_truth(value):\n    if value is None:\n        return None\n    if _is_number(value):\n        return value != 0\n    if isinstance(value, str):\n        return _numeric_prefix(value) != 0\n    return bool(value)\n\ndef _is_true(value):\n    return _sql_truth(value) is True\n\ndef _group_key(vals):\n    out = []\n    for v in vals:\n        if v is None:\n            out.append((0, None))\n        elif _is_number(v):\n            out.append((1, v))\n        elif isinstance(v, str):\n            out.append((2, v))\n        else:\n            out.append((3, str(v)))\n    return tuple(out)\n\ndef _numeric_for_sum(value):\n    if _is_number(value):\n        if isinstance(value, int):\n            return value, True\n        return float(value), False\n    if isinstance(value, str):\n        stripped = value.strip()\n        if re.fullmatch(r\"[+-]?\\d+\", stripped):\n            try:\n                return int(stripped), True\n            except ValueError:\n                pass\n        if re.fullmatch(\n            r\"[+-]?(?:(?:\\d+(?:\\.\\d*)?)|(?:\\.\\d+))(?:[eE][+-]?\\d+)?\",\n            stripped\n        ):\n            try:\n                return float(stripped), False\n            except ValueError:\n                return 0.0, False\n        return float(_numeric_prefix(value)), False\n    return 0.0, False\n\ndef _sqlite_sum(values):\n    total = 0\n    exact = True\n    for v in values:\n        num, is_int = _numeric_for_sum(v)\n        if is_int and exact:\n            total += num\n        else:\n            if exact:\n                total = float(total)\n                exact = False\n            total += float(num)\n    return total\n\ndef _eval_aggregate(name, arg_expr, star, group_rows, schema):\n    if name == \"COUNT\":\n        if star:\n            return len(group_rows)\n        count = 0\n        for row in group_rows:\n            if _eval_expr(arg_expr, row, schema, None) is not None:\n                count += 1\n        return count\n\n    if star:\n        raise ValueError(\"only COUNT may use *\")\n\n    values = []\n    for row in group_rows:\n        value = _eval_expr(arg_expr, row, schema, None)\n        if value is not None:\n            values.append(value)\n\n    if not values:\n        return None\n\n    if name == \"SUM\":\n        return _sqlite_sum(values)\n\n    if name == \"AVG\":\n        return _sqlite_sum(values) / len(values)\n\n    if name == \"MIN\":\n        best = None\n        have = False\n        for value in values:\n            if not have or _compare_values(value, best) < 0:\n                best = value\n                have = True\n        return best\n\n    if name == \"MAX\":\n        best = None\n        have = False\n        for value in values:\n            if not have or _compare_values(value, best) > 0:\n                best = value\n                have = True\n        return best\n\n    raise ValueError(\"unsupported aggregate %s\" % name)\n\ndef _eval_expr(expr, row, schema, group_rows=None):\n    kind = expr[0]\n\n    if kind == \"lit\":\n        return expr[1]\n\n    if kind == \"col\":\n        if group_rows is not None:\n            if not group_rows:\n                return None\n            active_row = group_rows[0]\n        else:\n            active_row = row\n        if active_row is None:\n            return None\n        idx = _resolve_column(schema, expr[1], expr[2])\n        return active_row[idx]\n\n    if kind == \"neg\":\n        value = _eval_expr(expr[1], row, schema, group_rows)\n        if value is None:\n            return None\n        return -_numeric_prefix(value)\n\n    if kind == \"not\":\n        value = _eval_expr(expr[1], row, schema, group_rows)\n        truth = _sql_truth(value)\n        if truth is None:\n            return None\n        return 0 if truth else 1\n\n    if kind == \"isnull\":\n        value = _eval_expr(expr[1], row, schema, group_rows)\n        result = (value is not None) if expr[2] else (value is None)\n        return 1 if result else 0\n\n    if kind == \"bin\":\n        op = expr[1]\n        left = _eval_expr(expr[2], row, schema, group_rows)\n\n        if op == \"AND\":\n            lt = _sql_truth(left)\n            if lt is False:\n                return 0\n            right = _eval_expr(expr[3], row, schema, group_rows)\n            rt = _sql_truth(right)\n            if rt is False:\n                return 0\n            if lt is None or rt is None:\n                return None\n            return 1\n\n        if op == \"OR\":\n            lt = _sql_truth(left)\n            if lt is True:\n                return 1\n            right = _eval_expr(expr[3], row, schema, group_rows)\n            rt = _sql_truth(right)\n            if rt is True:\n                return 1\n            if lt is None or rt is None:\n                return None\n            return 0\n\n        right = _eval_expr(expr[3], row, schema, group_rows)\n        return _sql_compare(op, left, right)\n\n    if kind == \"call\":\n        if group_rows is None:\n            raise ValueError(\"misuse of aggregate function %s\" % expr[1])\n        return _eval_aggregate(expr[1], expr[2], expr[3], group_rows, schema)\n\n    raise ValueError(\"unknown expression node %r\" % (kind,))\n\ndef _has_aggregate(expr):\n    if expr is None:\n        return False\n    kind = expr[0]\n    if kind == \"call\":\n        return True\n    if kind in (\"lit\", \"col\"):\n        return False\n    if kind in (\"neg\", \"not\", \"isnull\"):\n        return _has_aggregate(expr[1])\n    if kind == \"bin\":\n        return _has_aggregate(expr[2]) or _has_aggregate(expr[3])\n    return False\n\ndef _expand_select(schema, select_items):\n    result = []\n    for item in select_items:\n        if item[0] == \"star\":\n            qualifier = item[1]\n            if qualifier is None:\n                for col in schema.columns:\n                    result.append(((\"col\", col.source_alias, col.name), None))\n            else:\n                found = False\n                for col in schema.columns:\n                    if col.source_alias.casefold() == qualifier.casefold():\n                        found = True\n                        result.append(((\"col\", col.source_alias, col.name), None))\n                if not found:\n                    raise ValueError(\"no such table alias: %s\" % qualifier)\n        else:\n            result.append((item[1], item[2]))\n    return result\n\ndef _order_term_alias_index(expr, alias_map):\n    if expr[0] == \"col\" and expr[1] is None:\n        return alias_map.get(expr[2].casefold())\n    return None\n\ndef _order_term_ordinal_index(expr):\n    if expr[0] == \"lit\" and isinstance(expr[1], int) and not isinstance(expr[1], bool):\n        return expr[1]\n    return None\n\ndef _resolve_group_expr(expr, select_cols, alias_map):\n    if expr[0] == \"col\" and expr[1] is None:\n        idx = alias_map.get(expr[2].casefold())\n        if idx is not None:\n            return select_cols[idx][0]\n    if expr[0] == \"lit\" and isinstance(expr[1], int) and not isinstance(expr[1], bool):\n        idx = expr[1] - 1\n        if 0 <= idx < len(select_cols):\n            return select_cols[idx][0]\n    return expr\n\ndef _compare_sort_keys(key_a, key_b, directions):\n    for a, b, desc in zip(key_a, key_b, directions):\n        c = _compare_values(a, b)\n        if c:\n            return -c if desc else c\n    return 0\n\ndef query(tables, sql):\n    parser = _Parser(_tokenize(sql))\n    stmt = parser.parse_statement()\n\n    schema = _Schema()\n    sources = []\n    for src_info in stmt[\"sources\"]:\n        table_rows = _lookup_table(tables, src_info[\"table\"])\n        source = _Source(src_info[\"table\"], src_info[\"alias\"], table_rows)\n        sources.append(source)\n        schema.add_source(source)\n\n    if sources:\n        row_lists = [source.tuples for source in sources]\n        if any(len(lst) == 0 for lst in row_lists):\n            combined_rows = []\n        else:\n            combined_rows = []\n            for combination in itertools.product(*row_lists):\n                combined_rows.append(\n                    tuple(v for part in combination for v in part)\n                )\n    else:\n        combined_rows = []\n\n    for src_info in stmt[\"sources\"]:\n        on_expr = src_info[\"on\"]\n        if on_expr is not None:\n            combined_rows = [\n                row for row in combined_rows\n                if _is_true(_eval_expr(on_expr, row, schema, None))\n            ]\n\n    if stmt[\"where\"] is not None:\n        combined_rows = [\n            row for row in combined_rows\n            if _is_true(_eval_expr(stmt[\"where\"], row, schema, None))\n        ]\n\n    select_cols = _expand_select(schema, stmt[\"select\"])\n\n    alias_map = {}\n    for idx, (_, alias) in enumerate(select_cols):\n        if alias is not None:\n            alias_map.setdefault(alias.casefold(), idx)\n\n    group_exprs = [\n        _resolve_group_expr(expr, select_cols, alias_map)\n        for expr in stmt[\"group_by\"]\n    ]\n\n    order_exprs = stmt[\"order_by\"]\n    order_is_special = []\n    order_has_agg = False\n    for expr, _desc in order_exprs:\n        if _order_term_alias_index(expr, alias_map) is not None:\n            order_is_special.append(True)\n        elif _order_term_ordinal_index(expr) is not None:\n            order_is_special.append(True)\n        else:\n            order_is_special.append(False)\n            if _has_aggregate(expr):\n                order_has_agg = True\n\n    aggregate_mode = (\n        bool(group_exprs)\n        or any(_has_aggregate(expr) for expr, _alias in select_cols)\n        or order_has_agg\n    )\n\n    records = []\n\n    if aggregate_mode:\n        if group_exprs:\n            group_dict = {}\n            group_values = {}\n\n            for row in combined_rows:\n                key_vals = [\n                    _eval_expr(expr, row, schema, None)\n                    for expr in group_exprs\n                ]\n                key = _group_key(key_vals)\n                if key not in group_dict:\n                    group_dict[key] = []\n                    group_values[key] = key_vals\n                group_dict[key].append(row)\n\n            def compare_group_keys(k1, k2):\n                vals1 = group_values[k1]\n                vals2 = group_values[k2]\n                for a, b in zip(vals1, vals2):\n                    c = _compare_values(a, b)\n                    if c:\n                        return c\n                return 0\n\n            keys = sorted(group_dict.keys(), key=cmp_to_key(compare_group_keys))\n            groups = [group_dict[key] for key in keys]\n        else:\n            groups = [combined_rows]\n\n        for group_rows in groups:\n            out_row = [\n                _eval_expr(expr, None, schema, group_rows)\n                for expr, _alias in select_cols\n            ]\n            records.append([out_row, None, group_rows, None])\n    else:\n        for row in combined_rows:\n            out_row = [\n                _eval_expr(expr, row, schema, None)\n                for expr, _alias in select_cols\n            ]\n            records.append([out_row, row, None, None])\n\n    if order_exprs:\n        directions = []\n        for (expr, desc), _special in zip(order_exprs, order_is_special):\n            directions.append(desc)\n            alias_idx = _order_term_alias_index(expr, alias_map)\n            ordinal = _order_term_ordinal_index(expr)\n\n            for record in records:\n                if alias_idx is not None:\n                    value = record[0][alias_idx]\n                elif ordinal is not None:\n                    if not (1 <= ordinal <= len(record[0])):\n                        raise ValueError(\"ORDER BY term out of range\")\n                    value = record[0][ordinal - 1]\n                else:\n                    value = _eval_expr(expr, record[1], schema, record[2])\n                if record[3] is None:\n                    record[3] = []\n                record[3].append(value)\n\n        records.sort(\n            key=cmp_to_key(\n                lambda a, b: _compare_sort_keys(a[3], b[3], directions)\n            )\n        )\n\n    limit = stmt[\"limit\"]\n    if limit is not None and limit >= 0:\n        records = records[:limit]\n\n    return [record[0] for record in records]\n```",
+   "tools_json": "[{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: select sum(x), avg(x), min(x), max(x), count(x) from (select 'abc' x uni\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: select x,count(*) from (select 3 x union all select 1 union all select 2\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: select sum(x), typeof(sum(x)), avg(x), typeof(avg(x)) from (select 'abc'\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: OK\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: BAD SELECT * FROM t\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: select id,a,count(*),min(c) from t -> [(1, 1, 5, 10)]\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: select id,a,count(*) from t -> [(1, 1, 5)]\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: select a,count(*) from t [(1, 5)]\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: OK  SELECT * FROM t\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: ['abc'] OK [[0.0, 0.0, 'abc', 'abc', 1]] [[0.0, 0.0, 'abc', 'abc', 1]]\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: select count(*) from t -> [[0]]\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: OK select x,count(*) from t group by x [[None, 1], [1, 2], [2, 1], ['1',\"}]",
+   "meta": {},
+   "created_at": "2026-12-29T21:35:19.706091352+00:00"
+  }
+ ],
+ "files": [],
+ "routines": [],
+ "memories": []
+}

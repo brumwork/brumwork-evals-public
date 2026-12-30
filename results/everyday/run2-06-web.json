@@ -1,0 +1,70 @@
+{
+ "task": "06-web",
+ "group": "Bertindak",
+ "title": "Cari fakta di web dan beri sumber",
+ "run": 2,
+ "passed": true,
+ "rule": "harus benar-benar buka web, lalu jawab HTTP Semantics, Juni 2022",
+ "seconds": 10.3,
+ "tools": [
+  "web_research",
+  "web_research"
+ ],
+ "events": [
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "done"
+ ],
+ "model_calls": [
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 18323,
+   "cached_tokens": 14336,
+   "completion_tokens": 70,
+   "latency_ms": 2588
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14252,
+   "cached_tokens": 3072,
+   "completion_tokens": 121,
+   "latency_ms": 2181
+  },
+  {
+   "model": "@cf/google/gemma-4-26b-a4b-it",
+   "status_code": 200,
+   "prompt_tokens": 13640,
+   "cached_tokens": 0,
+   "completion_tokens": 74,
+   "latency_ms": 1739
+  }
+ ],
+ "started_at": "2026-12-29T20:04:40Z",
+ "transcript": [
+  {
+   "role": "user",
+   "kind": "chat",
+   "content": "Cek di web: dokumen RFC 9110 judulnya apa, dan terbit bulan serta tahun berapa? Sertakan link sumbernya.",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T20:04:56.797483674+00:00"
+  },
+  {
+   "role": "assistant",
+   "kind": "chat",
+   "content": "RFC 9110 berjudul **\"HTTP Semantics\"**, diterbitkan **Juni 2022** (status: Internet Standard, STD 97).\n\nSumber: [RFC 9110 — HTTP Semantics (rfc-editor.org)](https://www.rfc-editor.org/rfc/rfc9110.html)",
+   "tools_json": "[{\"name\":\"web_research\",\"label\":\"Researched web\",\"ok\":true,\"summary\":\"Web research (search)\"},{\"name\":\"web_research\",\"label\":\"Researched web\",\"ok\":true,\"summary\":\"Web research (read)\"}]",
+   "meta": {},
+   "created_at": "2026-12-29T20:05:05.991800940+00:00"
+  }
+ ],
+ "files": [],
+ "routines": [],
+ "memories": [
+  "{\"bot_id\": \"ID\", \"category\": \"pinned_profile\", \"content\": \"Kantor operator tutup buku setiap tanggal 23.\", \"created_at\": \"2026-12-29T20:03:24.780574875+00:00\", \"id\": \"ID\", \"importance\": 9, \"scope\": \"user\"}"
+ ]
+}

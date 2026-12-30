@@ -1,0 +1,45 @@
+{
+ "task": "01-tagihan",
+ "group": "Hitung",
+ "title": "Total tagihan belum lunas plus PPN",
+ "run": 1,
+ "passed": true,
+ "rule": "harus 14652000",
+ "seconds": 6.7,
+ "tools": [],
+ "events": [
+  "done"
+ ],
+ "model_calls": [
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14203,
+   "cached_tokens": 0,
+   "completion_tokens": 363,
+   "latency_ms": 2748
+  }
+ ],
+ "started_at": "2026-12-29T19:53:46Z",
+ "transcript": [
+  {
+   "role": "user",
+   "kind": "chat",
+   "content": "Ini daftar tagihanku:\nINV-201 | CV Maju Jaya | Rp2.400.000 (belum PPN) | LUNAS\nINV-202 | Toko Sinar | Rp1.700.000 (belum PPN) | BELUM\nINV-203 | PT Andalan | Rp5.300.000 (belum PPN) | BELUM\nINV-204 | Warung Bu Tini | Rp800.000 (belum PPN) | LUNAS\nINV-205 | CV Bahari | Rp3.100.000 (belum PPN) | BELUM\nINV-206 | PT Cakrawala | Rp4.600.000 (belum PPN) | LUNAS\nINV-207 | Toko Makmur | Rp900.000 (belum PPN) | BELUM\nINV-208 | CV Lestari | Rp2.200.000 (belum PPN) | BELUM\nBerapa total yang BELUM lunas, sudah ditambah PPN 11%?",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T19:54:03.018160125+00:00"
+  },
+  {
+   "role": "assistant",
+   "kind": "chat",
+   "content": "Total belum lunas (5 invoice) setelah PPN 11%: **Rp14.652.000**\n\n| Invoice | DPP | +PPN 11% |\n|---|---|---|\n| INV-202 Toko Sinar | 1.700.000 | 1.887.000 |\n| INV-203 PT Andalan | 5.300.000 | 5.883.000 |\n| INV-205 CV Bahari | 3.100.000 | 3.441.000 |\n| INV-207 Toko Makmur | 900.000 | 999.000 |\n| INV-208 CV Lestari | 2.200.000 | 2.442.000 |\n| **Total** | **13.200.000** | **14.652.000** |",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T19:54:08.593353719+00:00"
+  }
+ ],
+ "files": [],
+ "routines": [],
+ "memories": []
+}

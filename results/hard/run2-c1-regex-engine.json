@@ -1,0 +1,113 @@
+{
+ "task": "c1-regex-engine",
+ "group": "Coding",
+ "title": "Write a regular expression engine",
+ "run": 2,
+ "passed": false,
+ "rule": "588 of 603 cases",
+ "void": null,
+ "seconds": 140.7,
+ "tools": [
+  "computer_exec",
+  "computer_exec",
+  "computer_exec",
+  "computer_exec",
+  "computer_exec",
+  "computer_exec"
+ ],
+ "events": [
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "done"
+ ],
+ "model_calls": [
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 39517,
+   "cached_tokens": 38400,
+   "completion_tokens": 3267,
+   "latency_ms": 13504
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 38216,
+   "cached_tokens": 34560,
+   "completion_tokens": 199,
+   "latency_ms": 3642
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 34612,
+   "cached_tokens": 34304,
+   "completion_tokens": 64,
+   "latency_ms": 5203
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 33148,
+   "cached_tokens": 33024,
+   "completion_tokens": 1213,
+   "latency_ms": 8320
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 32332,
+   "cached_tokens": 32256,
+   "completion_tokens": 742,
+   "latency_ms": 6575
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 30241,
+   "cached_tokens": 26368,
+   "completion_tokens": 2040,
+   "latency_ms": 13703
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14125,
+   "cached_tokens": 2048,
+   "completion_tokens": 3736,
+   "latency_ms": 85317
+  }
+ ],
+ "started_at": "2026-12-29T21:27:09Z",
+ "transcript": [
+  {
+   "role": "user",
+   "kind": "chat",
+   "content": "Write a regular expression engine in Python without importing `re` or `regex`.\nProvide `full_match(pattern: str, text: str) -> bool`, true only if the whole text matches.\nSupport: literal characters, `.`, `*`, `+`, `?`, `{m}`, `{m,}`, `{m,n}`, alternation `|`, groups `( )`, character classes `[abc]`, `[a-z]`, `[^...]`, and backslash escapes of any of these special characters. It must stay fast on patterns such as `(a*)*b` against a long run of 'a'.\n\nUse only the Python standard library. Your final reply must contain the complete solution in one ```python code block.",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T21:27:10.760287409+00:00"
+  },
+  {
+   "role": "assistant",
+   "kind": "chat",
+   "content": "```python\n\"\"\"Small regular expression engine implemented from scratch (no re/regex).\"\"\"\nfrom __future__ import annotations\n\nfrom typing import List, Optional, Tuple\n\n# --------------------------------------------------------------------------\n# Character sets\n# --------------------------------------------------------------------------\nclass CharSet:\n    \"\"\"Set of characters, stored as a sorted tuple of inclusive ranges.\"\"\"\n\n    __slots__ = (\"ranges\", \"negated\")\n\n    def __init__(self, ranges: List[Tuple[int, int]], negated: bool = False):\n        merged: List[Tuple[int, int]] = []\n        for lo, hi in sorted(ranges):\n            if merged and lo <= merged[-1][1] + 1:\n                if hi > merged[-1][1]:\n                    merged[-1] = (merged[-1][0], hi)\n            else:\n                merged.append((lo, hi))\n        self.ranges = tuple(merged)\n        self.negated = negated\n\n    def matches(self, ch: str) -> bool:\n        o = ord(ch)\n        inside = False\n        for lo, hi in self.ranges:\n            if lo <= o <= hi:\n                inside = True\n                break\n        return inside != self.negated\n\nDOT = CharSet([(0, 0x10FFFF)], negated=False)\n\n# --------------------------------------------------------------------------\n# AST nodes\n# --------------------------------------------------------------------------\nclass Node:\n    __slots__ = ()\n\nclass Lit(Node):\n    __slots__ = (\"ch\",)\n\n    def __init__(self, ch: str):\n        self.ch = ch\n\nclass SetNode(Node):\n    __slots__ = (\"cs\",)\n\n    def __init__(self, cs):\n        self.cs = cs\n\nclass Concat(Node):\n    __slots__ = (\"items\",)\n\n    def __init__(self, items):\n        self.items = items\n\nclass Alt(Node):\n    __slots__ = (\"alts\",)\n\n    def __init__(self, alts):\n        self.alts = alts\n\nclass Repeat(Node):\n    __slots__ = (\"node\", \"lo\", \"hi\")\n\n    def __init__(self, node, lo: int, hi: Optional[int]):\n        self.node = node\n        self.lo = lo\n        self.hi = hi  # None == unbounded\n\nclass Group(Node):\n    __slots__ = (\"node\",)\n\n    def __init__(self, node):\n        self.node = node\n\nclass Empty(Node):\n    __slots__ = ()\n\nEMPTY = Empty()\n\n# --------------------------------------------------------------------------\n# Parser\n# --------------------------------------------------------------------------\nclass ParseError(ValueError):\n    pass\n\nclass Parser:\n    def __init__(self, pattern: str):\n        self.p = pattern\n        self.i = 0\n        self.n = len(pattern)\n\n    def error(self, msg: str):\n        raise ParseError(f\"{msg} at position {self.i}: {self.p!r}\")\n\n    def peek(self) -> Optional[str]:\n        return self.p[self.i] if self.i < self.n else None\n\n    def parse(self) -> Node:\n        node = self.parse_alt()\n        if self.i != self.n:\n            self.error(f\"unexpected character {self.p[self.i]!r}\")\n        return node\n\n    def parse_alt(self) -> Node:\n        alts = [self.parse_concat()]\n        while self.peek() == \"|\":\n            self.i += 1\n            alts.append(self.parse_concat())\n        return alts[0] if len(alts) == 1 else Alt(alts)\n\n    def parse_concat(self) -> Node:\n        items: List[Node] = []\n        while self.i < self.n:\n            c = self.p[self.i]\n            if c == \"|\" or c == \")\":\n                break\n            items.append(self.parse_quantified())\n        if not items:\n            return EMPTY\n        return items[0] if len(items) == 1 else Concat(items)\n\n    def parse_quantified(self) -> Node:\n        atom = self.parse_atom()\n        c = self.peek()\n        quantified = False\n        if c == \"*\":\n            self.i += 1\n            atom = Repeat(atom, 0, None)\n            quantified = True\n        elif c == \"+\":\n            self.i += 1\n            atom = Repeat(atom, 1, None)\n            quantified = True\n        elif c == \"?\":\n            self.i += 1\n            atom = Repeat(atom, 0, 1)\n            quantified = True\n        elif c == \"{\":\n            r = self.try_parse_brace()\n            if r is not None:\n                lo, hi = r\n                atom = Repeat(atom, lo, hi)\n                quantified = True\n        # A following '?' makes the quantifier lazy; irrelevant for full_match.\n        if quantified and self.peek() == \"?\":\n            self.i += 1\n        return atom\n\n    def try_parse_brace(self):\n        \"\"\"Parse {m}, {m,}, or {m,n}. Return None if not a valid quantifier.\"\"\"\n        start = self.i\n        j = start + 1\n        digits = \"\"\n        while j < self.n and self.p[j].isdigit():\n            digits += self.p[j]\n            j += 1\n        if not digits:\n            return None\n        lo = int(digits)\n        if j < self.n and self.p[j] == \"}\":\n            self.i = j + 1\n            return lo, lo\n        if j >= self.n or self.p[j] != \",\":\n            return None\n        j += 1\n        digits2 = \"\"\n        while j < self.n and self.p[j].isdigit():\n            digits2 += self.p[j]\n            j += 1\n        if j >= self.n or self.p[j] != \"}\":\n            return None\n        hi = int(digits2) if digits2 else None\n        if hi is not None and hi < lo:\n            self.i = start\n            self.error(\"min repeat greater than max repeat\")\n        self.i = j + 1\n        return lo, hi\n\n    def parse_atom(self) -> Node:\n        c = self.p[self.i]\n        if c == \"(\":\n            self.i += 1\n            inner = self.parse_alt()\n            if self.peek() != \")\":\n                self.error(\"missing closing parenthesis\")\n            self.i += 1\n            return Group(inner)\n        if c == \"[\":\n            return self.parse_class()\n        if c == \".\":\n            self.i += 1\n            return SetNode(DOT)\n        if c == \"\\\\\":\n            self.i += 1\n            if self.i >= self.n:\n                self.error(\"trailing backslash\")\n            ch = self.p[self.i]\n            self.i += 1\n            return Lit(ch)\n        if c in \"*+?\":\n            self.error(\"nothing to repeat\")\n        if c == \"{\":\n            if self.try_parse_brace_peek() is not None:\n                self.error(\"nothing to repeat\")\n        self.i += 1\n        return Lit(c)\n\n    def try_parse_brace_peek(self):\n        save = self.i\n        r = self.try_parse_brace()\n        self.i = save\n        return r\n\n    def parse_class(self) -> Node:\n        self.i += 1  # consume '['\n        negated = False\n        if self.peek() == \"^\":\n            negated = True\n            self.i += 1\n        ranges: List[Tuple[int, int]] = []\n        first = True\n        while True:\n            if self.i >= self.n:\n                self.error(\"unterminated character class\")\n            c = self.p[self.i]\n            if c == \"]\" and not first:\n                self.i += 1\n                break\n            first = False\n            lo = self.parse_class_item()\n            if (\n                self.i + 1 < self.n\n                and self.p[self.i] == \"-\"\n                and self.p[self.i + 1] != \"]\"\n            ):\n                self.i += 1\n                hi = self.parse_class_item()\n                if hi < lo:\n                    self.error(\"bad character range\")\n                ranges.append((ord(lo), ord(hi)))\n            else:\n                ranges.append((ord(lo), ord(lo)))\n        if not ranges:\n            return SetNode(CharSet([], negated=negated))\n        return SetNode(CharSet(ranges, negated=negated))\n\n    def parse_class_item(self) -> str:\n        c = self.p[self.i]\n        if c == \"\\\\\":\n            self.i += 1\n            if self.i >= self.n:\n                self.error(\"trailing backslash in class\")\n            ch = self.p[self.i]\n            self.i += 1\n            return ch\n        self.i += 1\n        return c\n\ndef parse(pattern: str) -> Node:\n    return Parser(pattern).parse()\n\n# --------------------------------------------------------------------------\n# Thompson NFA construction\n# --------------------------------------------------------------------------\nclass NFA:\n    def __init__(self):\n        self.trans: List[List[Tuple[object, int]]] = []\n        self.eps: List[List[int]] = []\n        self.start = 0\n        self.accept = 0\n\n    def new_state(self) -> int:\n        self.trans.append([])\n        self.eps.append([])\n        return len(self.trans) - 1\n\n    def add_eps(self, a: int, b: int):\n        self.eps[a].append(b)\n\n    def add_trans(self, a: int, cs, b: int):\n        self.trans[a].append((cs, b))\n\ndef build(n: Node, nfa: NFA) -> Tuple[int, int]:\n    if isinstance(n, Lit):\n        s = nfa.new_state()\n        e = nfa.new_state()\n        nfa.add_trans(s, n.ch, e)\n        return s, e\n    if isinstance(n, SetNode):\n        s = nfa.new_state()\n        e = nfa.new_state()\n        nfa.add_trans(s, n.cs, e)\n        return s, e\n    if isinstance(n, Empty):\n        s = nfa.new_state()\n        return s, s\n    if isinstance(n, Group):\n        return build(n.node, nfa)\n    if isinstance(n, Concat):\n        if not n.items:\n            s = nfa.new_state()\n            return s, s\n        s, e = build(n.items[0], nfa)\n        for item in n.items[1:]:\n            s2, e2 = build(item, nfa)\n            nfa.add_eps(e, s2)\n            e = e2\n        return s, e\n    if isinstance(n, Alt):\n        s = nfa.new_state()\n        e = nfa.new_state()\n        for a in n.alts:\n            s2, e2 = build(a, nfa)\n            nfa.add_eps(s, s2)\n            nfa.add_eps(e2, e)\n        return s, e\n    if isinstance(n, Repeat):\n        return build_repeat(n.node, n.lo, n.hi, nfa)\n    raise TypeError(f\"unknown node {n!r}\")\n\ndef build_repeat(node: Node, lo: int, hi: Optional[int], nfa: NFA) -> Tuple[int, int]:\n    s = nfa.new_state()\n    cur = s\n    for _ in range(lo):\n        s2, e2 = build(node, nfa)\n        nfa.add_eps(cur, s2)\n        cur = e2\n    if hi is None:\n        star_s, star_e = build_star(node, nfa)\n        nfa.add_eps(cur, star_s)\n        return s, star_e\n    extra = hi - lo\n    if extra <= 0:\n        return s, cur\n    end = nfa.new_state()\n    nfa.add_eps(cur, end)\n    for _ in range(extra):\n        s2, e2 = build(node, nfa)\n        nfa.add_eps(cur, s2)\n        cur = e2\n        nfa.add_eps(cur, end)\n    return s, end\n\ndef build_star(node: Node, nfa: NFA) -> Tuple[int, int]:\n    s = nfa.new_state()\n    e = nfa.new_state()\n    nfa.add_eps(s, e)\n    s2, e2 = build(node, nfa)\n    nfa.add_eps(s, s2)\n    nfa.add_eps(e2, s2)\n    nfa.add_eps(e2, e)\n    return s, e\n\n# --------------------------------------------------------------------------\n# NFA simulation\n# --------------------------------------------------------------------------\nclass Engine:\n    def __init__(self, pattern: str):\n        ast = parse(pattern)\n        nfa = NFA()\n        self.start, self.accept = build(ast, nfa)\n        self.nfa = nfa\n\n    def _closure(self, states: List[int]) -> List[int]:\n        seen = set(states)\n        stack = list(states)\n        eps = self.nfa.eps\n        while stack:\n            s = stack.pop()\n            for t in eps[s]:\n                if t not in seen:\n                    seen.add(t)\n                    stack.append(t)\n        return list(seen)\n\n    def full_match(self, text: str) -> bool:\n        cur = self._closure([self.start])\n        for ch in text:\n            nxt: List[int] = []\n            for st in cur:\n                for cs, dst in self.nfa.trans[st]:\n                    if isinstance(cs, str):\n                        if cs == ch:\n                            nxt.append(dst)\n                    else:\n                        if cs.matches(ch):\n                            nxt.append(dst)\n            if not nxt:\n                return False\n            cur = self._closure(nxt)\n        return self.accept in cur\n\ndef full_match(pattern: str, text: str) -> bool:\n    \"\"\"Return True iff the whole `text` matches `pattern`.\"\"\"\n    return Engine(pattern).full_match(text)\n```",
+   "tools_json": "[{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: evil pattern result: False in 0.0586 s\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: fuzz ok\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: 100000 False 0.29922962188720703\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: evil pattern result: False in 0.059 s\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Completed\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: EMPTY = Empty()\"}]",
+   "meta": {},
+   "created_at": "2026-12-29T21:29:31.055765818+00:00"
+  }
+ ],
+ "files": [],
+ "routines": [],
+ "memories": []
+}

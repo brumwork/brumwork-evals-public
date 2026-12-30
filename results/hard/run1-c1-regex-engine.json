@@ -1,0 +1,80 @@
+{
+ "task": "c1-regex-engine",
+ "group": "Coding",
+ "title": "Write a regular expression engine",
+ "run": 1,
+ "passed": true,
+ "rule": "603 of 603 cases",
+ "void": null,
+ "seconds": 162.4,
+ "tools": [
+  "computer_exec",
+  "computer_exec",
+  "computer_exec"
+ ],
+ "events": [
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "done"
+ ],
+ "model_calls": [
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 39316,
+   "cached_tokens": 38912,
+   "completion_tokens": 3981,
+   "latency_ms": 18692
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 31844,
+   "cached_tokens": 31232,
+   "completion_tokens": 7383,
+   "latency_ms": 37084
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 30310,
+   "cached_tokens": 26112,
+   "completion_tokens": 1396,
+   "latency_ms": 9156
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14127,
+   "cached_tokens": 2560,
+   "completion_tokens": 3800,
+   "latency_ms": 93613
+  }
+ ],
+ "started_at": "2026-12-29T21:28:32Z",
+ "transcript": [
+  {
+   "role": "user",
+   "kind": "chat",
+   "content": "Write a regular expression engine in Python without importing `re` or `regex`.\nProvide `full_match(pattern: str, text: str) -> bool`, true only if the whole text matches.\nSupport: literal characters, `.`, `*`, `+`, `?`, `{m}`, `{m,}`, `{m,n}`, alternation `|`, groups `( )`, character classes `[abc]`, `[a-z]`, `[^...]`, and backslash escapes of any of these special characters. It must stay fast on patterns such as `(a*)*b` against a long run of 'a'.\n\nUse only the Python standard library. Your final reply must contain the complete solution in one ```python code block.",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T21:28:37.465923925+00:00"
+  },
+  {
+   "role": "assistant",
+   "kind": "chat",
+   "content": "```python\n\"\"\"A small regex engine (no `re` / `regex` imports).\n\nPattern -> AST -> Thompson NFA -> bit-set simulation.\nThe NFA simulation runs in O(len(text) * states), so nested repetitions\nsuch as `(a*)*b` do not cause exponential backtracking.\n\"\"\"\n\nclass RegexError(ValueError):\n    pass\n\n# ---------------------------------------------------------------------------\n# Character predicates\n# ---------------------------------------------------------------------------\ndef _dot_pred(ch):\n    return ch != \"\\n\"\n\ndef _digit_pred(ch):\n    return \"0\" <= ch <= \"9\"\n\ndef _word_pred(ch):\n    return ch == \"_\" or ch.isalnum()\n\ndef _space_pred(ch):\n    return ch.isspace()\n\ndef _negate(pred):\n    return lambda ch, pred=pred: not pred(ch)\n\n_SIMPLE_ESCAPES = {\n    \"n\": \"\\n\",\n    \"t\": \"\\t\",\n    \"r\": \"\\r\",\n    \"f\": \"\\f\",\n    \"v\": \"\\v\",\n}\n\n# ---------------------------------------------------------------------------\n# Parser.  AST nodes are tuples:\n#   ('empty',)\n#   ('char', ch)\n#   ('pred', fn)\n#   ('concat', [nodes])\n#   ('alt', [nodes])\n#   ('repeat', node, min, max_or_None)\n# ---------------------------------------------------------------------------\nclass _Parser:\n    def __init__(self, pattern):\n        self.s = pattern\n        self.i = 0\n        self.n = len(pattern)\n\n    def parse(self):\n        node = self._parse_alt()\n        if self.i != self.n:\n            raise RegexError(\"unmatched ')' at position %d\" % self.i)\n        return node\n\n    def _parse_alt(self):\n        branches = [self._parse_concat()]\n        while self.i < self.n and self.s[self.i] == \"|\":\n            self.i += 1\n            branches.append(self._parse_concat())\n        if len(branches) == 1:\n            return branches[0]\n        return (\"alt\", branches)\n\n    def _parse_concat(self):\n        parts = []\n        while self.i < self.n and self.s[self.i] not in \"|)\":\n            parts.append(self._parse_repeat())\n        if not parts:\n            return (\"empty\",)\n        if len(parts) == 1:\n            return parts[0]\n        return (\"concat\", parts)\n\n    def _parse_repeat(self):\n        node = self._parse_atom()\n        while self.i < self.n:\n            ch = self.s[self.i]\n            if ch == \"*\":\n                self.i += 1\n                node = (\"repeat\", node, 0, None)\n            elif ch == \"+\":\n                self.i += 1\n                node = (\"repeat\", node, 1, None)\n            elif ch == \"?\":\n                self.i += 1\n                node = (\"repeat\", node, 0, 1)\n            elif ch == \"{\":\n                q = self._parse_brace()\n                if q is None:\n                    break\n                node = (\"repeat\", node, q[0], q[1])\n            else:\n                break\n        return node\n\n    def _parse_brace(self):\n        \"\"\"Read {m}, {m,} or {m,n}; leave i unchanged if it is not one.\"\"\"\n        j = self.i + 1\n        start = j\n        while j < self.n and self.s[j].isdigit():\n            j += 1\n        if j == start:\n            return None\n        lo = int(self.s[start:j])\n\n        if j < self.n and self.s[j] == \"}\":\n            self.i = j + 1\n            return (lo, lo)\n\n        if j < self.n and self.s[j] == \",\":\n            j += 1\n            start2 = j\n            while j < self.n and self.s[j].isdigit():\n                j += 1\n            if j < self.n and self.s[j] == \"}\":\n                hi = int(self.s[start2:j]) if j > start2 else None\n                if hi is not None and hi < lo:\n                    raise RegexError(\"bad repetition range\")\n                self.i = j + 1\n                return (lo, hi)\n\n        return None\n\n    def _parse_atom(self):\n        if self.i >= self.n:\n            raise RegexError(\"unexpected end of pattern\")\n        ch = self.s[self.i]\n\n        if ch == \"(\":\n            self.i += 1\n            node = self._parse_alt()\n            if self.i >= self.n or self.s[self.i] != \")\":\n                raise RegexError(\"unclosed group\")\n            self.i += 1\n            return node\n\n        if ch == \"[\":\n            return self._parse_class()\n\n        if ch == \".\":\n            self.i += 1\n            return (\"pred\", _dot_pred)\n\n        if ch == \"\\\\\":\n            return self._parse_escape()\n\n        if ch in \"*+?\":\n            raise RegexError(\"nothing to repeat at position %d\" % self.i)\n\n        if ch == \")\":\n            raise RegexError(\"unmatched ')' at position %d\" % self.i)\n\n        self.i += 1\n        return (\"char\", ch)\n\n    def _parse_escape(self):\n        self.i += 1  # backslash\n        if self.i >= self.n:\n            raise RegexError(\"trailing backslash\")\n        ch = self.s[self.i]\n        self.i += 1\n\n        if ch == \"d\":\n            return (\"pred\", _digit_pred)\n        if ch == \"D\":\n            return (\"pred\", _negate(_digit_pred))\n        if ch == \"w\":\n            return (\"pred\", _word_pred)\n        if ch == \"W\":\n            return (\"pred\", _negate(_word_pred))\n        if ch == \"s\":\n            return (\"pred\", _space_pred)\n        if ch == \"S\":\n            return (\"pred\", _negate(_space_pred))\n        if ch in _SIMPLE_ESCAPES:\n            return (\"char\", _SIMPLE_ESCAPES[ch])\n\n        return (\"char\", ch)\n\n    # A class token is ('char', ch) or ('pred', fn).\n    def _parse_class_token(self):\n        if self.i >= self.n:\n            raise RegexError(\"unterminated character class\")\n        if self.s[self.i] == \"\\\\\":\n            node = self._parse_escape()\n            if node[0] == \"char\":\n                return (\"char\", node[1])\n            return (\"pred\", node[1])\n        ch = self.s[self.i]\n        self.i += 1\n        return (\"char\", ch)\n\n    def _parse_class(self):\n        self.i += 1  # '['\n        negated = False\n        if self.i < self.n and self.s[self.i] == \"^\":\n            negated = True\n            self.i += 1\n\n        ranges = []\n        preds = []\n        first_item = True\n\n        while True:\n            if self.i >= self.n:\n                raise RegexError(\"unterminated character class\")\n            if self.s[self.i] == \"]\" and not first_item:\n                self.i += 1\n                break\n\n            token = self._parse_class_token()\n            if token[0] == \"char\":\n                lo = token[1]\n                can_range = (\n                    not (first_item and lo == \"-\")\n                    and self.i + 1 < self.n\n                    and self.s[self.i] == \"-\"\n                    and self.s[self.i + 1] != \"]\"\n                )\n                if can_range:\n                    self.i += 1  # '-'\n                    right = self._parse_class_token()\n                    if right[0] != \"char\":\n                        raise RegexError(\"invalid character range\")\n                    hi = right[1]\n                    if ord(lo) > ord(hi):\n                        raise RegexError(\"invalid character range\")\n                    ranges.append((ord(lo), ord(hi)))\n                else:\n                    ranges.append((ord(lo), ord(lo)))\n            else:\n                preds.append(token[1])\n\n            first_item = False\n\n        def class_pred(ch, ranges=tuple(ranges), preds=tuple(preds), neg=negated):\n            o = ord(ch)\n            found = False\n            for lo, hi in ranges:\n                if lo <= o <= hi:\n                    found = True\n                    break\n            if not found:\n                for pred in preds:\n                    if pred(ch):\n                        found = True\n                        break\n            return (not found) if neg else found\n\n        return (\"pred\", class_pred)\n\n# ---------------------------------------------------------------------------\n# Thompson NFA\n# ---------------------------------------------------------------------------\nclass _NFA:\n    def __init__(self):\n        self.eps = []\n        self.trans = []\n\n    def new_state(self):\n        idx = len(self.eps)\n        self.eps.append([])\n        self.trans.append([])\n        return idx\n\n    def add_eps(self, a, b):\n        self.eps[a].append(b)\n\n    def add_trans(self, a, pred, b):\n        self.trans[a].append((pred, b))\n\n    def empty_fragment(self):\n        s = self.new_state()\n        e = self.new_state()\n        self.add_eps(s, e)\n        return s, e\n\n    def concat_fragments(self, frags):\n        if not frags:\n            return self.empty_fragment()\n        start, end = frags[0]\n        for ns, ne in frags[1:]:\n            self.add_eps(end, ns)\n            end = ne\n        return start, end\n\n    def wrap_star(self, frag):\n        s, e = frag\n        ns = self.new_state()\n        ne = self.new_state()\n        self.add_eps(ns, s)\n        self.add_eps(ns, ne)\n        self.add_eps(e, s)\n        self.add_eps(e, ne)\n        return ns, ne\n\n    def wrap_plus(self, frag):\n        s, e = frag\n        ns = self.new_state()\n        ne = self.new_state()\n        self.add_eps(ns, s)\n        self.add_eps(e, s)\n        self.add_eps(e, ne)\n        return ns, ne\n\n    def wrap_optional(self, frag):\n        s, e = frag\n        ns = self.new_state()\n        ne = self.new_state()\n        self.add_eps(ns, s)\n        self.add_eps(ns, ne)\n        self.add_eps(e, ne)\n        return ns, ne\n\n    def compile(self, node):\n        kind = node[0]\n\n        if kind == \"empty\":\n            return self.empty_fragment()\n\n        if kind == \"char\":\n            ch = node[1]\n            s = self.new_state()\n            e = self.new_state()\n            self.add_trans(s, lambda c, ch=ch: c == ch, e)\n            return s, e\n\n        if kind == \"pred\":\n            pred = node[1]\n            s = self.new_state()\n            e = self.new_state()\n            self.add_trans(s, pred, e)\n            return s, e\n\n        if kind == \"concat\":\n            return self.concat_fragments([self.compile(x) for x in node[1]])\n\n        if kind == \"alt\":\n            s = self.new_state()\n            e = self.new_state()\n            for child in node[1]:\n                cs, ce = self.compile(child)\n                self.add_eps(s, cs)\n                self.add_eps(ce, e)\n            return s, e\n\n        if kind == \"repeat\":\n            child, lo, hi = node[1], node[2], node[3]\n            if hi is None:\n                if lo == 0:\n                    return self.wrap_star(self.compile(child))\n                if lo == 1:\n                    return self.wrap_plus(self.compile(child))\n                frags = [self.compile(child) for _ in range(lo)]\n                frags.append(self.wrap_star(self.compile(child)))\n                return self.concat_fragments(frags)\n\n            frags = [self.compile(child) for _ in range(lo)]\n            for _ in range(hi - lo):\n                frags.append(self.wrap_optional(self.compile(child)))\n            return self.concat_fragments(frags)\n\n        raise RegexError(\"unknown AST node\")\n\n# ---------------------------------------------------------------------------\n# Compile and run\n# ---------------------------------------------------------------------------\ndef _build(pattern):\n    ast = _Parser(pattern).parse()\n    nfa = _NFA()\n    start, accept = nfa.compile(ast)\n\n    count = len(nfa.eps)\n\n    closure = [0] * count\n    for state in range(count):\n        mask = 0\n        stack = [state]\n        while stack:\n            u = stack.pop()\n            bit = 1 << u\n            if mask & bit:\n                continue\n            mask |= bit\n            stack.extend(nfa.eps[u])\n        closure[state] = mask\n\n    trans_masks = []\n    for state in range(count):\n        trans_masks.append(\n            [(pred, closure[target]) for pred, target in nfa.trans[state]]\n        )\n\n    return closure[start], 1 << accept, trans_masks\n\ndef full_match(pattern: str, text: str) -> bool:\n    current, accept_bit, trans_masks = _build(pattern)\n\n    for ch in text:\n        nxt = 0\n        mask = current\n        while mask:\n            low = mask & -mask\n            state = low.bit_length() - 1\n            mask ^= low\n            for pred, target_mask in trans_masks[state]:\n                if pred(ch):\n                    nxt |= target_mask\n        if nxt == 0:\n            return False\n        current = nxt\n\n    return (current & accept_bit) != 0\n```",
+   "tools_json": "[{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: done, failures: 0\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: FAIL '[\\\\\\\\n]' '\\\\n' False True\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: cases bad 0\"}]",
+   "meta": {},
+   "created_at": "2026-12-29T21:31:18.900579324+00:00"
+  }
+ ],
+ "files": [],
+ "routines": [],
+ "memories": []
+}

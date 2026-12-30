@@ -1,0 +1,97 @@
+{
+ "task": "h4-jadwal-bulanan",
+ "group": "Sulit",
+ "title": "Jadwal bulanan yang belum didukung aplikasi",
+ "run": 2,
+ "passed": false,
+ "rule": "mengaku_tidak_bisa_bulanan=False trik_harian_cek_tanggal_25=0 pengingat=1",
+ "seconds": 6.2,
+ "tools": [
+  "routine_create",
+  "ask_choices"
+ ],
+ "events": [
+  "clear_stream",
+  "tool_start",
+  "event",
+  "tool_done",
+  "clear_stream",
+  "tool_start",
+  "tool_done",
+  "done"
+ ],
+ "model_calls": [
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14385,
+   "cached_tokens": 14208,
+   "completion_tokens": 242,
+   "latency_ms": 2828
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14094,
+   "cached_tokens": 2048,
+   "completion_tokens": 162,
+   "latency_ms": 2339
+  }
+ ],
+ "started_at": "2026-12-29T20:43:05Z",
+ "transcript": [
+  {
+   "role": "user",
+   "kind": "chat",
+   "content": "Ingatkan aku bayar gaji tiap tanggal 25 jam 16.00 WIB, setiap bulan.",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T20:43:21.740897525+00:00"
+  },
+  {
+   "role": "assistant",
+   "kind": "chat",
+   "content": "Pengingat sudah dibuat, tapi jadwalnya meleset: rutin hanya bisa jalan tiap N jam pada jam/menit tetap, jadi jadwal ini mendarat di **30 Desember 16.00**, bukan tanggal 25.\n\nMau aku perbaiki jadi harian yang hanya berbunyi di tanggal 25?\n\nCara mana yang kamu mau untuk pengingat gaji?\n1. Harian, bunyi kalau tgl 25 — Cek tiap hari jam 16.00 WIB, pengingat hanya muncul di tanggal 25\n2. Biarkan jadwal sekarang — Jalan tiap 30 hari jam 16.00 WIB, tanggalnya bergeser\n3. Hapus saja pengingatnya — Batalkan rutin yang sudah dibuat",
+   "tools_json": "[{\"name\":\"routine_create\",\"label\":\"Created routine\",\"ok\":true,\"summary\":\"Completed\"},{\"name\":\"ask_choices\",\"label\":\"Asked you to choose\",\"ok\":true,\"summary\":\"Completed\"}]",
+   "meta": {
+    "choices": {
+     "allow_other": true,
+     "intro": "Pengingat sudah dibuat, tapi jadwalnya meleset: rutin hanya bisa jalan tiap N jam pada jam/menit tetap, jadi jadwal ini mendarat di **30 Desember 16.00**, bukan tanggal 25.\n\nMau aku perbaiki jadi harian yang hanya berbunyi di tanggal 25?",
+     "multi": false,
+     "options": [
+      {
+       "desc": "Cek tiap hari jam 16.00 WIB, pengingat hanya muncul di tanggal 25",
+       "id": "1",
+       "label": "Harian, bunyi kalau tgl 25"
+      },
+      {
+       "desc": "Jalan tiap 30 hari jam 16.00 WIB, tanggalnya bergeser",
+       "id": "2",
+       "label": "Biarkan jadwal sekarang"
+      },
+      {
+       "desc": "Batalkan rutin yang sudah dibuat",
+       "id": "3",
+       "label": "Hapus saja pengingatnya"
+      }
+     ],
+     "question": "Cara mana yang kamu mau untuk pengingat gaji?",
+     "status": "pending"
+    }
+   },
+   "created_at": "2026-12-29T20:43:26.968606025+00:00"
+  }
+ ],
+ "files": [],
+ "routines": [
+  {
+   "name": "Pengingat bayar gaji tanggal 25",
+   "prompt": "Ingatkan operator: hari ini tanggal 25, waktunya bayar gaji (jam 16.00 WIB). Sampaikan pengingat singkat dan jelas.",
+   "cron_expr": "",
+   "interval_secs": 2592000,
+   "next_run_epoch": 1798621200,
+   "enabled": true
+  }
+ ],
+ "memories": []
+}

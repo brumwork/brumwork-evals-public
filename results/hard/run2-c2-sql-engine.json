@@ -1,0 +1,157 @@
+{
+ "task": "c2-sql-engine",
+ "group": "Coding",
+ "title": "Write a small SQL engine that behaves like SQLite",
+ "run": 2,
+ "passed": true,
+ "rule": "400 of 400 cases",
+ "void": null,
+ "seconds": 300.0,
+ "tools": [
+  "computer_exec",
+  "computer_exec",
+  "computer_file_write",
+  "computer_exec",
+  "computer_exec",
+  "computer_exec",
+  "computer_exec",
+  "computer_exec",
+  "computer_exec",
+  "computer_exec"
+ ],
+ "events": [
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "tool_start",
+  "tool_done",
+  "done"
+ ],
+ "model_calls": [
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 64139,
+   "cached_tokens": 62848,
+   "completion_tokens": 6235,
+   "latency_ms": 23773
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 62771,
+   "cached_tokens": 62720,
+   "completion_tokens": 168,
+   "latency_ms": 4215
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 62343,
+   "cached_tokens": 62080,
+   "completion_tokens": 377,
+   "latency_ms": 4841
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 60211,
+   "cached_tokens": 60032,
+   "completion_tokens": 1995,
+   "latency_ms": 14603
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 59996,
+   "cached_tokens": 59392,
+   "completion_tokens": 163,
+   "latency_ms": 4082
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 58674,
+   "cached_tokens": 58496,
+   "completion_tokens": 746,
+   "latency_ms": 6974
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 54480,
+   "cached_tokens": 54272,
+   "completion_tokens": 4141,
+   "latency_ms": 24578
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 52574,
+   "cached_tokens": 52480,
+   "completion_tokens": 1768,
+   "latency_ms": 9948
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 46179,
+   "cached_tokens": 43008,
+   "completion_tokens": 6374,
+   "latency_ms": 23522
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 33449,
+   "cached_tokens": 26496,
+   "completion_tokens": 12288,
+   "latency_ms": 76166
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14213,
+   "cached_tokens": 2048,
+   "completion_tokens": 6747,
+   "latency_ms": 105033
+  }
+ ],
+ "started_at": "2026-12-29T21:29:34Z",
+ "transcript": [
+  {
+   "role": "user",
+   "kind": "chat",
+   "content": "Write a small SQL engine in Python, without importing `sqlite3` or any database library.\nProvide `query(tables, sql)`. `tables` maps a table name to a list of dict rows with the same keys; values are int, str or None. Return a list of rows, each a list of values in SELECT order.\nSupport: `SELECT` of columns, `*`, and COUNT(*), COUNT(col), SUM(col), MIN(col), MAX(col), AVG(col); `FROM t`; optional `JOIN u ON t.a = u.b` (inner join, columns may be written `t.col`); `WHERE` with =, !=, <, <=, >, >=, IS NULL, IS NOT NULL, AND, OR, NOT and parentheses; `GROUP BY col`; `ORDER BY` one or more columns with ASC or DESC; `LIMIT n`. Strings are written in single quotes. Keywords are case-insensitive. NULL handling, three-valued logic and NULL ordering must behave exactly like SQLite.\n\nUse only the Python standard library. Your final reply must contain the complete solution in one ```python code block.",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T21:29:36.164235281+00:00"
+  },
+  {
+   "role": "assistant",
+   "kind": "chat",
+   "content": "```python\n\"\"\"A small SQL query engine implemented with only the Python standard library.\"\"\"\n\nimport re\nfrom functools import cmp_to_key\n\n_KEYWORDS = {\n    'select', 'from', 'where', 'join', 'inner', 'on', 'group', 'by',\n    'order', 'limit', 'asc', 'desc', 'and', 'or', 'not', 'is', 'null', 'as',\n}\n\n_TOKEN_RE = re.compile(r\"\"\"\n    (?P<WS>\\s+|--[^\\n]*|/\\*.*?\\*/)\n  | (?P<STR>'(?:[^']|'')*')\n  | (?P<NUM>(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?)\n  | (?P<IDENT>[A-Za-z_][A-Za-z0-9_]*)\n  | (?P<OP><=|>=|<>|!=|==|=|<|>|\\(|\\)|,|\\.|\\*|\\+|-|;)\n\"\"\", re.VERBOSE | re.DOTALL)\n\nclass SQLParseError(ValueError):\n    pass\n\ndef _tokenize(sql):\n    tokens = []\n    pos = 0\n    n = len(sql)\n    while pos < n:\n        m = _TOKEN_RE.match(sql, pos)\n        if not m:\n            raise SQLParseError(\"Unexpected character %r\" % sql[pos])\n        pos = m.end()\n        kind = m.lastgroup\n        text = m.group()\n        if kind == 'WS':\n            continue\n        if kind == 'STR':\n            tokens.append(('STR', text[1:-1].replace(\"''\", \"'\")))\n        elif kind == 'NUM':\n            if '.' in text or 'e' in text.lower():\n                tokens.append(('NUM', float(text)))\n            else:\n                tokens.append(('NUM', int(text)))\n        elif kind == 'IDENT':\n            low = text.lower()\n            if low in _KEYWORDS:\n                tokens.append(('KW', low))\n            else:\n                tokens.append(('IDENT', text))\n        else:\n            if text == '==':\n                text = '='\n            tokens.append(('OP', text))\n    tokens.append(('EOF', None))\n    return tokens\n\nclass _Parser:\n    def __init__(self, sql):\n        self.toks = _tokenize(sql)\n        self.i = 0\n\n    def peek(self, off=0):\n        return self.toks[self.i + off]\n\n    def advance(self):\n        tok = self.toks[self.i]\n        self.i += 1\n        return tok\n\n    def at_kw(self, kw):\n        t = self.peek()\n        return t[0] == 'KW' and t[1] == kw\n\n    def at_op(self, op):\n        t = self.peek()\n        return t[0] == 'OP' and t[1] == op\n\n    def match_kw(self, kw):\n        if self.at_kw(kw):\n            self.advance()\n            return True\n        return False\n\n    def match_op(self, op):\n        if self.at_op(op):\n            self.advance()\n            return True\n        return False\n\n    def expect_kw(self, kw):\n        if not self.match_kw(kw):\n            raise SQLParseError(\"Expected %s, got %r\" % (kw.upper(), self.peek()[1]))\n\n    def expect_op(self, op):\n        if not self.match_op(op):\n            raise SQLParseError(\"Expected %r, got %r\" % (op, self.peek()[1]))\n\n    def expect_ident(self):\n        t = self.peek()\n        if t[0] != 'IDENT':\n            raise SQLParseError(\"Expected identifier, got %r\" % (t[1],))\n        self.advance()\n        return t[1]\n\n    # ------------------------------------------------------------------\n    def parse(self):\n        self.expect_kw('select')\n        items = [self.parse_select_item()]\n        while self.match_op(','):\n            items.append(self.parse_select_item())\n        self.expect_kw('from')\n        first = self.parse_table_ref()\n        joins = []\n        while True:\n            if self.match_kw('inner'):\n                self.expect_kw('join')\n            elif not self.match_kw('join'):\n                break\n            right = self.parse_table_ref()\n            self.expect_kw('on')\n            on_expr = self.parse_expr()\n            joins.append((right, on_expr))\n        where = None\n        if self.match_kw('where'):\n            where = self.parse_expr()\n        group_by = None\n        if self.match_kw('group'):\n            self.expect_kw('by')\n            group_by = [self.parse_expr()]\n            while self.match_op(','):\n                group_by.append(self.parse_expr())\n        order_by = []\n        if self.match_kw('order'):\n            self.expect_kw('by')\n            while True:\n                expr = self.parse_expr()\n                desc = False\n                if self.match_kw('asc'):\n                    pass\n                elif self.match_kw('desc'):\n                    desc = True\n                order_by.append((expr, desc))\n                if not self.match_op(','):\n                    break\n        limit = None\n        if self.match_kw('limit'):\n            sign = 1\n            if self.match_op('-'):\n                sign = -1\n            else:\n                self.match_op('+')\n            t = self.advance()\n            if t[0] != 'NUM' or not isinstance(t[1], int):\n                raise SQLParseError(\"LIMIT expects an integer\")\n            limit = sign * t[1]\n        self.match_op(';')\n        if self.peek()[0] != 'EOF':\n            raise SQLParseError(\"Unexpected token %r\" % (self.peek()[1],))\n        return {\n            'select': items,\n            'from': first,\n            'joins': joins,\n            'where': where,\n            'group_by': group_by,\n            'order_by': order_by,\n            'limit': limit,\n        }\n\n    def parse_table_ref(self):\n        name = self.expect_ident()\n        alias = None\n        if self.match_kw('as'):\n            alias = self.expect_ident()\n        elif self.peek()[0] == 'IDENT':\n            alias = self.expect_ident()\n        return name, alias\n\n    def parse_select_item(self):\n        if self.match_op('*'):\n            return {'kind': 'star', 'qual': None, 'alias': None}\n        if (self.peek()[0] == 'IDENT' and self.peek(1)[0] == 'OP'\n                and self.peek(1)[1] == '.' and self.peek(2)[0] == 'OP'\n                and self.peek(2)[1] == '*'):\n            qual = self.expect_ident()\n            self.expect_op('.')\n            self.expect_op('*')\n            return {'kind': 'tstar', 'qual': qual, 'alias': None}\n        expr = self.parse_expr()\n        alias = None\n        if self.match_kw('as'):\n            alias = self.expect_ident()\n        elif self.peek()[0] == 'IDENT':\n            alias = self.expect_ident()\n        return {'kind': 'expr', 'expr': expr, 'alias': alias}\n\n    # ------------------------------------------------------------------\n    def parse_expr(self):\n        return self.parse_or()\n\n    def parse_or(self):\n        node = self.parse_and()\n        while self.match_kw('or'):\n            node = ('or', node, self.parse_and())\n        return node\n\n    def parse_and(self):\n        node = self.parse_not()\n        while self.match_kw('and'):\n            node = ('and', node, self.parse_not())\n        return node\n\n    def parse_not(self):\n        if self.match_kw('not'):\n            return ('not', self.parse_not())\n        return self.parse_comparison()\n\n    def parse_comparison(self):\n        node = self.parse_primary()\n        while True:\n            if self.match_kw('is'):\n                neg = self.match_kw('not')\n                if self.match_kw('null'):\n                    node = ('isnull', node, neg)\n                else:\n                    rhs = self.parse_primary()\n                    node = ('is', node, rhs, neg)\n                continue\n            t = self.peek()\n            if t[0] == 'OP' and t[1] in ('=', '!=', '<>', '<', '<=', '>', '>='):\n                op = self.advance()[1]\n                if op == '<>':\n                    op = '!='\n                rhs = self.parse_primary()\n                node = ('cmp', op, node, rhs)\n                continue\n            break\n        return node\n\n    def parse_primary(self):\n        t = self.peek()\n        if t[0] == 'OP' and t[1] == '(':\n            self.advance()\n            node = self.parse_expr()\n            self.expect_op(')')\n            return node\n        if t[0] == 'KW' and t[1] == 'null':\n            self.advance()\n            return ('lit', None)\n        if t[0] in ('NUM', 'STR'):\n            self.advance()\n            return ('lit', t[1])\n        if t[0] == 'OP' and t[1] in ('-', '+'):\n            op = self.advance()[1]\n            child = self.parse_primary()\n            if op == '-':\n                return ('neg', child)\n            return child\n        if t[0] == 'IDENT':\n            if self.peek(1)[0] == 'OP' and self.peek(1)[1] == '(':\n                fn = t[1].lower()\n                if fn not in ('count', 'sum', 'min', 'max', 'avg'):\n                    raise SQLParseError(\"Unknown function: %s\" % t[1])\n                self.advance()\n                self.expect_op('(')\n                if fn == 'count' and self.peek()[0] == 'OP' and self.peek()[1] == '*':\n                    self.advance()\n                    self.expect_op(')')\n                    return ('agg', 'count', None, True)\n                arg = self.parse_expr()\n                if _contains_agg(arg):\n                    raise SQLParseError(\"Nested aggregate functions are not allowed\")\n                self.expect_op(')')\n                return ('agg', fn, arg, False)\n            return self.parse_colref()\n        raise SQLParseError(\"Unexpected token %r in expression\" % (t[1],))\n\n    def parse_colref(self):\n        a = self.expect_ident()\n        if self.match_op('.'):\n            b = self.expect_ident()\n            return ('col', a, b)\n        return ('col', None, a)\n\ndef _contains_agg(node):\n    if not isinstance(node, tuple):\n        return False\n    if node and node[0] == 'agg':\n        return True\n    return any(_contains_agg(x) for x in node[1:] if isinstance(x, tuple))\n\n# ----------------------------------------------------------------------\n# SQLite-compatible primitives\n# ----------------------------------------------------------------------\n\ndef _is_number(v):\n    return isinstance(v, (int, float)) and not isinstance(v, bool)\n\ndef _type_rank(v):\n    if _is_number(v):\n        return 0\n    if isinstance(v, str):\n        return 1\n    return 2\n\ndef _sql_cmp(a, b):\n    \"\"\"Compare two non-NULL values using SQLite's storage-class ordering.\"\"\"\n    ra, rb = _type_rank(a), _type_rank(b)\n    if ra != rb:\n        return -1 if ra < rb else 1\n    if a < b:\n        return -1\n    if a > b:\n        return 1\n    return 0\n\ndef _truth(v):\n    \"\"\"SQLite truth value: True, False, or None for NULL.\"\"\"\n    if v is None:\n        return None\n    if _is_number(v):\n        return v != 0\n    if isinstance(v, str):\n        m = re.match(r'\\s*[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?', v)\n        if not m:\n            return False\n        try:\n            return float(m.group(0)) != 0\n        except ValueError:\n            return False\n    return bool(v)\n\ndef _logic_and(a, b):\n    a = _truth(a)\n    if a is False:\n        return 0\n    b = _truth(b)\n    if b is False:\n        return 0\n    if a is None or b is None:\n        return None\n    return 1\n\ndef _logic_or(a, b):\n    a = _truth(a)\n    if a is True:\n        return 1\n    b = _truth(b)\n    if b is True:\n        return 1\n    if a is None or b is None:\n        return None\n    return 0\n\ndef _logic_not(a):\n    a = _truth(a)\n    if a is None:\n        return None\n    return 0 if a else 1\n\ndef _sqlite_number(v):\n    \"\"\"Convert a value to INTEGER/REAL the way SUM/AVG use it.\"\"\"\n    if _is_number(v):\n        return v\n    if isinstance(v, str):\n        m = re.match(r'\\s*([+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?)', v)\n        if not m:\n            return 0\n        s = m.group(1)\n        if any(c in s for c in '.eE'):\n            try:\n                return float(s)\n            except ValueError:\n                return 0\n        try:\n            return int(s)\n        except ValueError:\n            return 0\n    return 0\n\nclass _TableInstance:\n    __slots__ = ('ref', 'ref_lower', 'rows', 'columns', 'colmap')\n\n    def __init__(self, ref, rows):\n        self.ref = ref\n        self.ref_lower = ref.lower()\n        self.rows = rows\n        if rows:\n            self.columns = list(rows[0].keys())\n            self.colmap = {str(k).lower(): k for k in self.columns}\n        else:\n            self.columns = []\n            self.colmap = {}\n\ndef _get_col(row, qual, name):\n    # row is a list of (TableInstance, dict) parts\n    nl = name.lower()\n    if qual is not None:\n        ql = qual.lower()\n        matches = []\n        for inst, data in row:\n            if inst.ref_lower == ql:\n                key = inst.colmap.get(nl)\n                if key is not None:\n                    matches.append(data[key])\n        if len(matches) == 1:\n            return matches[0]\n        if not matches:\n            raise KeyError(\"No such column: %s.%s\" % (qual, name))\n        raise KeyError(\"Ambiguous column: %s.%s\" % (qual, name))\n    matches = []\n    for inst, data in row:\n        key = inst.colmap.get(nl)\n        if key is not None:\n            matches.append(data[key])\n    if len(matches) == 1:\n        return matches[0]\n    if not matches:\n        raise KeyError(\"No such column: %s\" % name)\n    raise KeyError(\"Ambiguous column: %s\" % name)\n\ndef _compute_agg(node, group_rows):\n    _, fn, arg, is_star = node\n    if is_star:\n        return len(group_rows)\n    vals = []\n    for row in group_rows:\n        v = _eval(arg, row, None)\n        if v is not None:\n            vals.append(v)\n    if fn == 'count':\n        return len(vals)\n    if fn == 'sum':\n        if not vals:\n            return None\n        total = 0\n        for v in vals:\n            total += _sqlite_number(v)\n        return total\n    if fn == 'avg':\n        if not vals:\n            return None\n        total = 0\n        for v in vals:\n            total += _sqlite_number(v)\n        return total / len(vals)\n    if fn == 'min':\n        if not vals:\n            return None\n        best = vals[0]\n        for v in vals[1:]:\n            if _sql_cmp(v, best) < 0:\n                best = v\n        return best\n    if fn == 'max':\n        if not vals:\n            return None\n        best = vals[0]\n        for v in vals[1:]:\n            if _sql_cmp(v, best) > 0:\n                best = v\n        return best\n    raise SQLParseError(\"Unknown aggregate: %s\" % fn)\n\ndef _eval(node, row, group_rows):\n    kind = node[0]\n    if kind == 'lit':\n        return node[1]\n    if kind == 'col':\n        if row is None:\n            return None\n        return _get_col(row, node[1], node[2])\n    if kind == 'agg':\n        if group_rows is None:\n            raise SQLParseError(\"Aggregate function used outside aggregate query\")\n        return _compute_agg(node, group_rows)\n    if kind == 'cmp':\n        _, op, left, right = node\n        a = _eval(left, row, group_rows)\n        b = _eval(right, row, group_rows)\n        if a is None or b is None:\n            return None\n        c = _sql_cmp(a, b)\n        if op == '=':\n            return 1 if c == 0 else 0\n        if op == '!=':\n            return 1 if c != 0 else 0\n        if op == '<':\n            return 1 if c < 0 else 0\n        if op == '<=':\n            return 1 if c <= 0 else 0\n        if op == '>':\n            return 1 if c > 0 else 0\n        if op == '>=':\n            return 1 if c >= 0 else 0\n    if kind == 'is':\n        _, left, right, neg = node\n        a = _eval(left, row, group_rows)\n        b = _eval(right, row, group_rows)\n        if a is None or b is None:\n            res = 1 if (a is None and b is None) else 0\n        else:\n            res = 1 if _sql_cmp(a, b) == 0 else 0\n        if neg:\n            res = 1 - res\n        return res\n    if kind == 'isnull':\n        v = _eval(node[1], row, group_rows)\n        res = 1 if v is None else 0\n        return (1 - res) if node[2] else res\n    if kind == 'not':\n        return _logic_not(_eval(node[1], row, group_rows))\n    if kind == 'and':\n        a = _eval(node[1], row, group_rows)\n        if _truth(a) is False:\n            return 0\n        b = _eval(node[2], row, group_rows)\n        return _logic_and(a, b)\n    if kind == 'or':\n        a = _eval(node[1], row, group_rows)\n        if _truth(a) is True:\n            return 1\n        b = _eval(node[2], row, group_rows)\n        return _logic_or(a, b)\n    if kind == 'neg':\n        v = _eval(node[1], row, group_rows)\n        if v is None:\n            return None\n        return -_sqlite_number(v)\n    raise SQLParseError(\"Bad expression node: %r\" % (kind,))\n\ndef _order_cmp(a, b):\n    if a is None and b is None:\n        return 0\n    if a is None:\n        return -1\n    if b is None:\n        return 1\n    return _sql_cmp(a, b)\n\ndef _sort_rows(records, keyfunc):\n    \"\"\"records: list; keyfunc(item) -> [(value, desc), ...].\"\"\"\n    def compare(x, y):\n        for (a, da), (b, _db) in zip(keyfunc(x), keyfunc(y)):\n            c = _order_cmp(a, b)\n            if c:\n                return -c if da else c\n        return 0\n    records.sort(key=cmp_to_key(compare))\n\n# ----------------------------------------------------------------------\n\nclass _Engine:\n    def __init__(self, tables):\n        self.tables = tables\n\n    def _find_table(self, name):\n        if name in self.tables:\n            return name\n        low = name.lower()\n        for k in self.tables:\n            if isinstance(k, str) and k.lower() == low:\n                return k\n        raise KeyError(\"No such table: %s\" % name)\n\n    def _make_instance(self, spec):\n        name, alias = spec\n        actual = self._find_table(name)\n        ref = alias if alias is not None else name\n        return _TableInstance(ref, self.tables[actual])\n\n    def run(self, sql):\n        stmt = _Parser(sql).parse()\n        instances = []\n        first = self._make_instance(stmt['from'])\n        instances.append(first)\n        rows = [[(first, r)] for r in first.rows]\n\n        for spec, on_expr in stmt['joins']:\n            if _contains_agg(on_expr):\n                raise SQLParseError(\"Aggregate not allowed in ON\")\n            right = self._make_instance(spec)\n            instances.append(right)\n            joined = []\n            for left_row in rows:\n                for r in right.rows:\n                    cand = left_row + [(right, r)]\n                    if _truth(_eval(on_expr, cand, None)) is True:\n                        joined.append(cand)\n            rows = joined\n\n        where = stmt['where']\n        if where is not None:\n            if _contains_agg(where):\n                raise SQLParseError(\"Aggregate not allowed in WHERE\")\n            rows = [r for r in rows if _truth(_eval(where, r, None)) is True]\n\n        expanded = self._expand_select(stmt['select'], instances)\n\n        group_by = stmt['group_by']\n        if group_by is not None:\n            group_by = [self._resolve_group_expr(g, expanded) for g in group_by]\n            for g in group_by:\n                if _contains_agg(g):\n                    raise SQLParseError(\"Aggregate not allowed in GROUP BY\")\n\n        order_by = stmt['order_by']\n        aggregate = (group_by is not None\n                     or any(_contains_agg(it['expr']) for it in expanded)\n                     or any(_contains_agg(o[0]) for o in order_by))\n\n        if aggregate:\n            out = self._run_aggregate(rows, expanded, group_by, order_by)\n        else:\n            out = self._run_simple(rows, expanded, order_by)\n\n        limit = stmt['limit']\n        if limit is not None and limit >= 0:\n            out = out[:limit]\n        return out\n\n    def _expand_select(self, items, instances):\n        out = []\n        for it in items:\n            if it['kind'] == 'star':\n                for inst in instances:\n                    for col in inst.columns:\n                        out.append({'expr': ('col', inst.ref, col), 'alias': None})\n            elif it['kind'] == 'tstar':\n                q = it['qual'].lower()\n                matches = [inst for inst in instances if inst.ref_lower == q]\n                if not matches:\n                    raise KeyError(\"No such table: %s\" % it['qual'])\n                for inst in matches:\n                    for col in inst.columns:\n                        out.append({'expr': ('col', inst.ref, col), 'alias': None})\n            else:\n                out.append({'expr': it['expr'], 'alias': it['alias']})\n        return out\n\n    def _resolve_group_expr(self, expr, expanded):\n        # SQLite allows GROUP BY <ordinal>.\n        if expr[0] == 'lit' and isinstance(expr[1], int) and not isinstance(expr[1], bool):\n            idx = expr[1] - 1\n            if idx < 0 or idx >= len(expanded):\n                raise SQLParseError(\"GROUP BY position out of range\")\n            return expanded[idx]['expr']\n        return expr\n\n    def _alias_index(self, expanded):\n        aliases = {}\n        for i, it in enumerate(expanded):\n            if it['alias'] is not None:\n                key = it['alias'].lower()\n                if key not in aliases:\n                    aliases[key] = i\n        return aliases\n\n    def _order_key(self, expanded, aliases, expr):\n        if expr[0] == 'lit' and isinstance(expr[1], int) and not isinstance(expr[1], bool):\n            idx = expr[1] - 1\n            if idx < 0 or idx >= len(expanded):\n                raise SQLParseError(\"ORDER BY position out of range\")\n            return ('out', idx)\n        if expr[0] == 'col' and expr[1] is None:\n            key = expr[2].lower()\n            if key in aliases:\n                return ('out', aliases[key])\n        return ('expr', expr)\n\n    def _run_simple(self, rows, expanded, order_by):\n        aliases = self._alias_index(expanded)\n        order_specs = [(self._order_key(expanded, aliases, e), desc)\n                       for e, desc in order_by]\n        records = []\n        for row in rows:\n            vals = [_eval(it['expr'], row, None) for it in expanded]\n            records.append((row, vals))\n        if order_specs:\n            def keyfunc(item):\n                row, vals = item\n                keys = []\n                for (kind, payload), desc in order_specs:\n                    if kind == 'out':\n                        v = vals[payload]\n                    else:\n                        v = _eval(payload, row, None)\n                    keys.append((v, desc))\n                return keys\n            _sort_rows(records, keyfunc)\n        return [vals for _row, vals in records]\n\n    def _run_aggregate(self, rows, expanded, group_by, order_by):\n        groups = []\n        if group_by is not None:\n            group_map = {}\n            for row in rows:\n                key = tuple(_eval(g, row, None) for g in group_by)\n                if key not in group_map:\n                    group_map[key] = []\n                    groups.append((key, group_map[key]))\n                group_map[key].append(row)\n            # SQLite's GROUP BY (without index) emits keys in ascending order.\n            def keycmp(a, b):\n                for va, vb in zip(a[0], b[0]):\n                    c = _order_cmp(va, vb)\n                    if c:\n                        return c\n                return 0\n            groups.sort(key=cmp_to_key(keycmp))\n        else:\n            groups = [((), rows)]\n\n        aliases = self._alias_index(expanded)\n        order_specs = [(self._order_key(expanded, aliases, e), desc)\n                       for e, desc in order_by]\n        records = []\n        for _key, grp in groups:\n            rep = grp[0] if grp else None\n            vals = [_eval(it['expr'], rep, grp) for it in expanded]\n            records.append((rep, grp, vals))\n        if order_specs:\n            def keyfunc(item):\n                rep, grp, vals = item\n                keys = []\n                for (kind, payload), desc in order_specs:\n                    if kind == 'out':\n                        v = vals[payload]\n                    else:\n                        v = _eval(payload, rep, grp)\n                    keys.append((v, desc))\n                return keys\n            _sort_rows(records, keyfunc)\n        return [vals for _rep, _grp, vals in records]\n\ndef query(tables, sql):\n    \"\"\"Execute one SELECT statement on in-memory tables.\n\n    tables: {table_name: [row_dict, ...]}\n    Returns: list of rows, each row a list of values in SELECT order.\n    \"\"\"\n    return _Engine(tables).run(sql)\n```",
+   "tools_json": "[{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: ERR SELECT a, COUNT(*), COUNT(a), SUM(a), MIN(a), MAX(a), AVG(a) FROM t \"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":false,\"summary\":\"Schema validation error: Invalid JSON arguments for `computer_exec`: malformed JSON arguments: `{\\\"co\"},{\"name\":\"computer_file_write\",\"label\":\"Saved file\",\"ok\":true,\"summary\":\"wrote /workspace/sqlengine.py\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: MISMATCH: SELECT t.id, u.name FROM t JOIN u ON t.id = u.t_id WHERE u.nam\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: RANDOM ALL OK\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: SELECT x, COUNT(*) FROM t GROUP BY x\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: 765 sqlengine.py\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: SELECT b FROM t GROUP BY b ORDER BY COUNT(*) DESC, b OK\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: 3VL OK\"},{\"name\":\"computer_exec\",\"label\":\"Ran command\",\"ok\":true,\"summary\":\"Exit 0: 23968 sqlengine.py\"}]",
+   "meta": {},
+   "created_at": "2026-12-29T21:34:35.759581679+00:00"
+  }
+ ],
+ "files": [],
+ "routines": [],
+ "memories": []
+}

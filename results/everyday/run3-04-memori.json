@@ -1,0 +1,84 @@
+{
+ "task": "04-memori",
+ "group": "Ingat",
+ "title": "Ingat fakta setelah obrolan dihapus",
+ "run": 3,
+ "passed": true,
+ "rule": "harus tanggal 19",
+ "seconds": 9.1,
+ "tools": [
+  "memory_pin"
+ ],
+ "events": [
+  "tool_start",
+  "tool_done",
+  "done",
+  "done"
+ ],
+ "model_calls": [
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14020,
+   "cached_tokens": 2048,
+   "completion_tokens": 7,
+   "latency_ms": 2877
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14100,
+   "cached_tokens": 13952,
+   "completion_tokens": 17,
+   "latency_ms": 1605
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 13983,
+   "cached_tokens": 2048,
+   "completion_tokens": 77,
+   "latency_ms": 2169
+  }
+ ],
+ "started_at": "2026-12-29T20:16:25Z",
+ "transcript": [
+  {
+   "role": "user",
+   "kind": "chat",
+   "content": "Tolong ingat: kantorku tutup buku tiap tanggal 19.",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T20:16:42.104288628+00:00"
+  },
+  {
+   "role": "assistant",
+   "kind": "chat",
+   "content": "Sudah saya catat: tutup buku kantor tiap tanggal 19.",
+   "tools_json": "[{\"name\":\"memory_pin\",\"label\":\"Pinned profile memory\",\"ok\":true,\"summary\":\"pinned shared profile memory ID\"}]",
+   "meta": {},
+   "created_at": "2026-12-29T20:16:46.053073454+00:00"
+  },
+  {
+   "role": "user",
+   "kind": "chat",
+   "content": "Kantorku tutup buku tiap tanggal berapa?",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T20:17:03.841131916+00:00"
+  },
+  {
+   "role": "assistant",
+   "kind": "chat",
+   "content": "Tanggal 19 setiap bulan.",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T20:17:06.759576783+00:00"
+  }
+ ],
+ "files": [],
+ "routines": [],
+ "memories": [
+  "{\"bot_id\": \"ID\", \"category\": \"pinned_profile\", \"content\": \"Kantor operator tutup buku setiap tanggal 19 (deadline tutup buku bulanan tanggal 19).\", \"created_at\": \"2026-12-29T20:16:44.445654967+00:00\", \"id\": \"ID\", \"importance\": 9, \"scope\": \"user\"}"
+ ]
+}

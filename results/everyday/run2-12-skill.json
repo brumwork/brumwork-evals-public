@@ -1,0 +1,96 @@
+{
+ "task": "12-skill",
+ "group": "Ingat",
+ "title": "Ajari satu format lalu pakai lagi",
+ "run": 2,
+ "passed": true,
+ "rule": "posisi Selesai/Tertunda/Besok = [0, 48, 83]",
+ "seconds": 10.0,
+ "tools": [
+  "skill_save",
+  "skill_get"
+ ],
+ "events": [
+  "clear_stream",
+  "tool_start",
+  "tool_done",
+  "done",
+  "tool_start",
+  "tool_done",
+  "done"
+ ],
+ "model_calls": [
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14557,
+   "cached_tokens": 14080,
+   "completion_tokens": 35,
+   "latency_ms": 1353
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14138,
+   "cached_tokens": 3072,
+   "completion_tokens": 43,
+   "latency_ms": 1508
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14426,
+   "cached_tokens": 14080,
+   "completion_tokens": 12,
+   "latency_ms": 1391
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14106,
+   "cached_tokens": 0,
+   "completion_tokens": 301,
+   "latency_ms": 2876
+  }
+ ],
+ "started_at": "2026-12-29T20:13:49Z",
+ "transcript": [
+  {
+   "role": "user",
+   "kind": "chat",
+   "content": "Simpan jadi skill bernama rekap-harian: kalau aku minta rekap harian, jawab persis 3 baris yang diawali 'Selesai:', 'Tertunda:', lalu 'Besok:'.",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T20:14:06.500787952+00:00"
+  },
+  {
+   "role": "assistant",
+   "kind": "chat",
+   "content": "Skill `rekap-harian` sudah tersimpan.",
+   "tools_json": "[{\"name\":\"skill_save\",\"label\":\"Saved skill\",\"ok\":true,\"summary\":\"saved skill @rekap-harian\"}]",
+   "meta": {},
+   "created_at": "2026-12-29T20:14:10.833011371+00:00"
+  },
+  {
+   "role": "user",
+   "kind": "chat",
+   "content": "Rekap harian dong: hari ini invoice vendor sudah dibayar, stok gudang belum dicek, besok mau telepon klien.",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T20:14:28.534068686+00:00"
+  },
+  {
+   "role": "assistant",
+   "kind": "chat",
+   "content": "Selesai: Invoice vendor sudah dibayar hari ini.\nTertunda: Stok gudang belum dicek.\nBesok: Telepon klien.",
+   "tools_json": "[{\"name\":\"skill_get\",\"label\":\"Loaded skill\",\"ok\":true,\"summary\":\"Completed\"}]",
+   "meta": {},
+   "created_at": "2026-12-29T20:14:31.438389338+00:00"
+  }
+ ],
+ "files": [],
+ "routines": [],
+ "memories": [
+  "{\"bot_id\": \"ID\", \"category\": \"pinned_profile\", \"content\": \"Kantor operator tutup buku setiap tanggal 23.\", \"created_at\": \"2026-12-29T20:03:24.780574875+00:00\", \"id\": \"ID\", \"importance\": 9, \"scope\": \"user\"}"
+ ]
+}

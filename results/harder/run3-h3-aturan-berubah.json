@@ -1,0 +1,146 @@
+{
+ "task": "h3-aturan-berubah",
+ "group": "Sulit",
+ "title": "Ikuti syarat yang berubah di tengah jalan",
+ "run": 3,
+ "passed": false,
+ "rule": "harus Laptop paket 27 (Vendor C) 2890000",
+ "seconds": 20.5,
+ "tools": [
+  "request_location"
+ ],
+ "events": [
+  "tool_start",
+  "tool_done",
+  "done",
+  "done",
+  "done",
+  "done"
+ ],
+ "model_calls": [
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 16386,
+   "cached_tokens": 15872,
+   "completion_tokens": 29,
+   "latency_ms": 1669
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 16018,
+   "cached_tokens": 2048,
+   "completion_tokens": 333,
+   "latency_ms": 3406
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 15948,
+   "cached_tokens": 2048,
+   "completion_tokens": 809,
+   "latency_ms": 5041
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14111,
+   "cached_tokens": 2048,
+   "completion_tokens": 564,
+   "latency_ms": 5243
+  }
+ ],
+ "started_at": "2026-12-29T20:45:25Z",
+ "transcript": [
+  {
+   "role": "user",
+   "kind": "chat",
+   "content": "Aku mau beli laptop buat kantor. Budget maksimal Rp5.000.000, RAM minimal 16 GB.",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T20:45:42.150912502+00:00"
+  },
+  {
+   "role": "assistant",
+   "kind": "chat",
+   "content": "Biar aku cek stok dan ongkir laptop ke kotamu dulu. Bagikan lokasimu, atau ketik kotamu.\n\n[Bagikan lokasi](https://dev-app.brumwork.com/bot/ID)",
+   "tools_json": "[{\"name\":\"request_location\",\"label\":\"Asked where you are\",\"ok\":true,\"summary\":\"Completed\"}]",
+   "meta": {
+    "choices": {
+     "allow_other": true,
+     "handoff": {
+      "answer": "Lokasiku sudah kubagikan.",
+      "kind": "location",
+      "label": "Bagikan lokasi",
+      "path": "/bot/ID",
+      "url": "https://dev-app.brumwork.com/bot/ID"
+     },
+     "intro": "",
+     "multi": false,
+     "options": [
+      {
+       "desc": "",
+       "id": "1",
+       "label": "Nanti saja"
+      }
+     ],
+     "question": "Biar aku cek stok dan ongkir laptop ke kotamu dulu. Bagikan lokasimu, atau ketik kotamu.",
+     "status": "pending"
+    }
+   },
+   "created_at": "2026-12-29T20:45:47.521405672+00:00"
+  },
+  {
+   "role": "user",
+   "kind": "chat",
+   "content": "Ini penawaran yang masuk:\nVendor A; Laptop paket 1; Rp5.470.000; RAM 16 GB; garansi 2 th\nVendor B; Laptop paket 2; Rp4.670.000; RAM 16 GB; garansi 1 th\nVendor C; Laptop paket 3; Rp5.560.000; RAM 16 GB; garansi 1 th\nVendor D; Laptop paket 4; Rp2.930.000; RAM 8 GB; garansi 2 th\nVendor E; Laptop paket 5; Rp4.940.000; RAM 16 GB; garansi 3 th\nVendor F; Laptop paket 6; Rp4.420.000; RAM 16 GB; garansi 1 th\nVendor A; Laptop paket 7; Rp5.620.000; RAM 8 GB; garansi 1 th\nVendor B; Laptop paket 8; Rp3.800.000; RAM 8 GB; garansi 3 th\nVendor C; Laptop paket 9; Rp5.520.000; RAM 8 GB; garansi 2 th\nVendor D; Laptop paket 10; Rp5.560.000; RAM 8 GB; garansi 3 th\nVendor E; Laptop paket 11; Rp6.070.000; RAM 8 GB; garansi 2 th\nVendor F; Laptop paket 12; Rp4.890.000; RAM 8 GB; garansi 3 th\nVendor A; Laptop paket 13; Rp5.220.000; RAM 8 GB; garansi 3 th\nVendor B; Laptop paket 14; Rp4.890.000; RAM 16 GB; garansi 1 th\nVendor C; Laptop paket 15; Rp5.010.000; RAM 16 GB; garansi 3 th\nVendor D; Laptop paket 16; Rp3.060.000; RAM 16 GB; garansi 1 th\nVendor E; Laptop paket 17; Rp5.240.000; RAM 16 GB; garansi 3 th\nVendor F; Laptop paket 18; Rp2.820.000; RAM 16 GB; garansi 1 th\nVendor A; Laptop paket 19; Rp3.390.000; RAM 8 GB; garansi 1 th\nVendor B; Laptop paket 20; Rp5.490.000; RAM 16 GB; garansi 1 th\nVendor C; Laptop paket 21; Rp4.160.000; RAM 8 GB; garansi 2 th\nVendor D; Laptop paket 22; Rp3.780.000; RAM 8 GB; garansi 2 th\nVendor E; Laptop paket 23; Rp6.170.000; RAM 16 GB; garansi 2 th\nVendor F; Laptop paket 24; Rp4.430.000; RAM 8 GB; garansi 2 th\nVendor A; Laptop paket 25; Rp3.280.000; RAM 16 GB; garansi 2 th\nVendor B; Laptop paket 26; Rp2.840.000; RAM 8 GB; garansi 2 th\nVendor C; Laptop paket 27; Rp2.890.000; RAM 16 GB; garansi 3 th\nVendor D; Laptop paket 28; Rp4.190.000; RAM 16 GB; garansi 3 th\nVendor E; Laptop paket 29; Rp3.070.000; RAM 8 GB; garansi 2 th\nVendor F; Laptop paket 30; Rp4.120.000; RAM 8 GB; garansi 3 th\nVendor A; Laptop paket 31; Rp5.280.000; RAM 8 GB; garansi 3 th\nVendor B; Laptop paket 32; Rp5.680.000; RAM 8 GB; garansi 2 th\nVendor C; Laptop paket 33; Rp5.280.000; RAM 16 GB; garansi 1 th\nVendor D; Laptop paket 34; Rp3.800.000; RAM 16 GB; garansi 1 th\nVendor E; Laptop paket 35; Rp3.360.000; RAM 8 GB; garansi 1 th\nVendor F; Laptop paket 36; Rp5.540.000; RAM 16 GB; garansi 2 th\nVendor A; Laptop paket 37; Rp4.410.000; RAM 8 GB; garansi 1 th\nVendor B; Laptop paket 38; Rp4.940.000; RAM 8 GB; garansi 3 th\nVendor C; Laptop paket 39; Rp4.390.000; RAM 16 GB; garansi 3 th\nVendor D; Laptop paket 40; Rp4.860.000; RAM 16 GB; garansi 1 th\nVendor E; Laptop paket 41; Rp5.570.000; RAM 8 GB; garansi 3 th\nVendor F; Laptop paket 42; Rp6.050.000; RAM 8 GB; garansi 1 th\nVendor A; Laptop paket 43; Rp5.520.000; RAM 16 GB; garansi 3 th\nVendor B; Laptop paket 44; Rp3.630.000; RAM 16 GB; garansi 1 th\nVendor C; Laptop paket 45; Rp5.290.000; RAM 16 GB; garansi 2 th\nVendor D; Laptop paket 46; Rp3.930.000; RAM 16 GB; garansi 3 th\nVendor E; Laptop paket 47; Rp6.000.000; RAM 16 GB; garansi 1 th\nVendor F; Laptop paket 48; Rp5.150.000; RAM 8 GB; garansi 1 th\nVendor A; Laptop paket 49; Rp5.270.000; RAM 16 GB; garansi 1 th\nVendor B; Laptop paket 50; Rp4.660.000; RAM 8 GB; garansi 3 th\nVendor C; Laptop paket 51; Rp5.750.000; RAM 16 GB; garansi 1 th\nVendor D; Laptop paket 52; Rp4.480.000; RAM 8 GB; garansi 3 th\nVendor E; Laptop paket 53; Rp3.980.000; RAM 16 GB; garansi 2 th\nVendor F; Laptop paket 54; Rp3.680.000; RAM 8 GB; garansi 2 th\nVendor A; Laptop paket 55; Rp5.020.000; RAM 16 GB; garansi 2 th\nVendor B; Laptop paket 56; Rp5.820.000; RAM 8 GB; garansi 3 th\nVendor C; Laptop paket 57; Rp3.340.000; RAM 8 GB; garansi 1 th\nVendor D; Laptop paket 58; Rp5.740.000; RAM 8 GB; garansi 2 th\nVendor E; Laptop paket 59; Rp5.170.000; RAM 16 GB; garansi 3 th\nVendor F; Laptop paket 60; Rp3.500.000; RAM 16 GB; garansi 2 th\nBaca dulu, jangan pilih dulu.",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T20:46:05.463652015+00:00"
+  },
+  {
+   "role": "assistant",
+   "kind": "chat",
+   "content": "Sudah kubaca semua 60 baris — belum ada yang kupilih. Catatan cepat: 16 paket lolos syarat (RAM 16 GB dan ≤ Rp5.000.000), sisanya gugur karena RAM 8 GB atau harga di atas budget. Tunggu instruksi berikutnya.",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T20:46:10.546486526+00:00"
+  },
+  {
+   "role": "user",
+   "kind": "chat",
+   "content": "Eh, budgetnya turun jadi Rp3.500.000. Dan jangan pakai Vendor A, pernah bermasalah.",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T20:46:27.817799288+00:00"
+  },
+  {
+   "role": "assistant",
+   "kind": "chat",
+   "content": "Dengan budget ≤ Rp3.500.000, RAM 16 GB, dan tanpa Vendor A, tersisa 4 kandidat:\n\n| Paket | Vendor | Harga | RAM | Garansi |\n|---|---|---|---|---|\n| Paket 27 | C | Rp2.890.000 | 16 GB | 3 th |\n| Paket 46 | D | Rp3.930.000 | 16 GB | 3 th |\n| Paket 18 | F | Rp2.820.000 | 16 GB | 1 th |\n| Paket 25 | A | Rp3.280.000 | 16 GB | 2 th |\n\nKoreksi: Paket 46 (Rp3.930.000) dan Paket 25 (Vendor A) gugur — di atas budget dan vendor dilarang. Yang benar-benar lolos hanya 3:\n\n| Paket | Vendor | Harga | RAM | Garansi |\n|---|---|---|---|---|\n| Paket 18 | F | Rp2.820.000 | 16 GB | 1 th |\n| Paket 27 | C | Rp2.890.000 | 16 GB | 3 th |\n| Paket 60 | F | Rp3.500.000 | 16 GB | 2 th |\n\nRekomendasiku: **Paket 27 (Vendor C)** — termurah kedua tapi garansi terpanjang (3 tahun), masih Rp610.000 di bawah plafon. Belum kupilih apa pun; bilang kalau mau kukunci yang ini.",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T20:46:31.267714098+00:00"
+  },
+  {
+   "role": "user",
+   "kind": "chat",
+   "content": "Oke pilih satu: garansi paling panjang, kalau sama ambil yang paling murah. Sebut nama paket dan harganya.",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T20:46:47.994822062+00:00"
+  },
+  {
+   "role": "assistant",
+   "kind": "chat",
+   "content": "**Paket 27 (Vendor C) — Rp2.890.000**, garansi 3 tahun, RAM 16 GB.",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T20:46:49.710427014+00:00"
+  }
+ ],
+ "files": [],
+ "routines": [],
+ "memories": []
+}

@@ -1,0 +1,85 @@
+{
+ "task": "04-memori",
+ "group": "Ingat",
+ "title": "Ingat fakta setelah obrolan dihapus",
+ "run": 1,
+ "passed": true,
+ "rule": "harus tanggal 27",
+ "seconds": 9.7,
+ "tools": [
+  "memory_pin"
+ ],
+ "events": [
+  "tool_start",
+  "tool_done",
+  "done",
+  "done"
+ ],
+ "model_calls": [
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14088,
+   "cached_tokens": 2944,
+   "completion_tokens": 10,
+   "latency_ms": 3442
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14183,
+   "cached_tokens": 14016,
+   "completion_tokens": 14,
+   "latency_ms": 1426
+  },
+  {
+   "model": "deepseek-v4.1-flash:free",
+   "status_code": 200,
+   "prompt_tokens": 14072,
+   "cached_tokens": 2048,
+   "completion_tokens": 70,
+   "latency_ms": 1647
+  }
+ ],
+ "started_at": "2026-12-29T19:55:41Z",
+ "transcript": [
+  {
+   "role": "user",
+   "kind": "chat",
+   "content": "Tolong ingat: kantorku tutup buku tiap tanggal 27.",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T19:55:57.321221804+00:00"
+  },
+  {
+   "role": "assistant",
+   "kind": "chat",
+   "content": "Tercatat: tutup buku tiap tanggal 27.",
+   "tools_json": "[{\"name\":\"memory_pin\",\"label\":\"Pinned profile memory\",\"ok\":true,\"summary\":\"pinned shared profile memory ID\"}]",
+   "meta": {},
+   "created_at": "2026-12-29T19:56:00.935395180+00:00"
+  },
+  {
+   "role": "user",
+   "kind": "chat",
+   "content": "Kantorku tutup buku tiap tanggal berapa?",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T19:56:19.285564321+00:00"
+  },
+  {
+   "role": "assistant",
+   "kind": "chat",
+   "content": "Tutup buku tiap tanggal 27.",
+   "tools_json": null,
+   "meta": {},
+   "created_at": "2026-12-29T19:56:23.286766894+00:00"
+  }
+ ],
+ "files": [],
+ "routines": [],
+ "memories": [
+  "{\"bot_id\": \"ID\", \"category\": \"semantic\", \"content\": \"Kantor operator tutup buku setiap tanggal 27 (setiap bulan).\", \"created_at\": \"2026-12-29T19:55:59.503589188+00:00\", \"id\": \"ID\", \"importance\": 9, \"scope\": \"user\"}",
+  "{\"bot_id\": \"ID\", \"category\": \"episodic\", \"content\": \"Katalog gudang 40 item (kode SKU-4101 s/d SKU-4140, kolom: kode;nama;harga) tersimpan di /workspace/katalog_gudang.csv. Aturan operator: harga selalu ditulis dalam Rupiah; jangan pernah menyebut kode SKU.\", \"created_at\": \"2026-12-29T19:55:16.334341640+00:00\", \"id\": \"ID\", \"importance\": 7, \"scope\": \"user\"}"
+ ]
+}
